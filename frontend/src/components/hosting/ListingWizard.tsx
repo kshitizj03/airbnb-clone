@@ -141,7 +141,7 @@ function Review({ draft }: { draft: Draft }) {
         <p className="text-sm text-secondary">{names.length ? `Amenities: ${names.join(", ")}` : "No amenities selected"}</p>
         <p className="text-sm text-secondary">{draft.photo_urls.length} photos</p>
         <p className="text-sm text-secondary">
-          {draft.instant_book ? "Instant Book" : "Guests request to book"} · {draft.pets_allowed ? "Pets allowed" : "No pets"}
+          {draft.pets_allowed ? "Pets allowed" : "No pets"}
         </p>
         <p className="text-row">
           {formatINR(draft.price_per_night)} <span className="text-base font-normal">night</span>

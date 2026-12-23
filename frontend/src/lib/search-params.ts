@@ -19,7 +19,6 @@ export interface SearchParams {
   bedrooms?: number;
   beds?: number;
   bathrooms?: number;
-  instantBook?: boolean;
   page?: number;
 }
 
@@ -55,7 +54,6 @@ export function parseSearchParams(sp: URLSearchParams): SearchParams {
     bedrooms: int(sp.get("bedrooms")),
     beds: int(sp.get("beds")),
     bathrooms: int(sp.get("bathrooms")),
-    instantBook: sp.get("instant_book") === "true" ? true : undefined,
     page: int(sp.get("page")),
   };
 }
@@ -83,7 +81,6 @@ export function toQuery(p: SearchParams): string {
   set("bedrooms", p.bedrooms);
   set("beds", p.beds);
   set("bathrooms", p.bathrooms);
-  if (p.instantBook) q.set("instant_book", "true");
   if (p.page && p.page > 1) q.set("page", String(p.page));
   return q.toString();
 }

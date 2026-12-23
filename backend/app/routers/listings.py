@@ -76,7 +76,6 @@ def search(
     bedrooms: int | None = Query(None, ge=0, le=DB_INT_MAX),
     beds: int | None = Query(None, ge=0, le=DB_INT_MAX),
     bathrooms: int | None = Query(None, ge=0, le=DB_INT_MAX),
-    instant_book: bool | None = None,
     pets: bool | None = None,
     page: int = Query(1, ge=1, le=MAX_PAGE),
     db: Session = Depends(get_db),
@@ -116,8 +115,6 @@ def search(
         query = query.where(Listing.beds >= beds)
     if bathrooms is not None:
         query = query.where(Listing.bathrooms >= bathrooms)
-    if instant_book:
-        query = query.where(Listing.instant_book.is_(True))
     if pets:
         query = query.where(Listing.pets_allowed.is_(True))
 
@@ -179,8 +176,7 @@ def _detail(db: Session, listing: Listing) -> ListingDetail:
                      review_count=host_reviews, rating=_avg(host_rating),
                      is_superhost=is_superhost(_avg(host_rating), completed_stays)),
         rating_breakdown=breakdown, pets_allowed=listing.pets_allowed,
-        instant_book=listing.instant_book, cleaning_fee=listing.cleaning_fee,
-        max_guests=listing.max_guests,
+        cleaning_fee=listing.cleaning_fee, max_guests=listing.max_guests,
     )
 
 

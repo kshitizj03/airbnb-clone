@@ -64,7 +64,6 @@ export function FiltersModal({ search, onClose, onApply }: Props) {
     bedrooms: search.bedrooms,
     beds: search.beds,
     bathrooms: search.bathrooms,
-    instantBook: search.instantBook,
     pets: search.pets,
   });
   const [showAll, setShowAll] = useState(false);
@@ -260,7 +259,6 @@ export function FiltersModal({ search, onClose, onApply }: Props) {
         </Section>
 
         <Section title="Booking options">
-          {switchRow("Instant Book", !!draft.instantBook, (v) => set({ instantBook: v || undefined }))}
           {switchRow("Allows pets", draft.pets > 0, (v) => set({ pets: v ? 1 : 0 }))}
         </Section>
 

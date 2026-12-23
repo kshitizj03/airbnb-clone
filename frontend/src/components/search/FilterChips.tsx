@@ -53,7 +53,6 @@ export function FilterChips({ filters: f, amenityNames, onChange, onOpenFilters 
   if (f.bedrooms) applied.push({ label: `${f.bedrooms}+ bedrooms`, clear: { bedrooms: undefined } });
   if (f.beds && f.beds > 1) applied.push({ label: `${f.beds}+ beds`, clear: { beds: undefined } });
   if (f.bathrooms && f.bathrooms > 1) applied.push({ label: `${f.bathrooms}+ bathrooms`, clear: { bathrooms: undefined } });
-  if (f.instantBook) applied.push({ label: "Instant Book", clear: { instantBook: undefined } });
   for (const t of f.propertyTypes) {
     applied.push({ label: PROPERTY_TYPES.find(([v]) => v === t)?.[1] ?? t, clear: { propertyTypes: f.propertyTypes.filter((x) => x !== t) } });
   }

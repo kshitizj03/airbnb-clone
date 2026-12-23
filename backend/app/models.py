@@ -83,6 +83,7 @@ class Listing(Base):
     beds: Mapped[int] = mapped_column(Integer)
     bathrooms: Mapped[int] = mapped_column(Integer)
     pets_allowed: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Always true: every booking is confirmed at once, there is no request-to-book flow.
     instant_book: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

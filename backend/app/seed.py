@@ -65,7 +65,7 @@ def _photos(cover: str, covers: dict[str, Iterator[str]], rng: random.Random) ->
 def seed(db: Session) -> None:
     if db.scalar(select(func.count(User.id))) > 0:
         return
-    rng = random.Random(12)
+    rng = random.Random(16)
     now = today()
     password_hash = hash_password(get_settings().demo_password)  # one hash, bcrypt is slow
 
@@ -99,7 +99,7 @@ def seed(db: Session) -> None:
                 max_guests=2 * bedrooms, bedrooms=bedrooms,
                 beds=bedrooms + (rng.randint(0, 1) if bedrooms > 1 else 0),
                 bathrooms=rng.randint(max(1, bedrooms - 1), bedrooms),
-                pets_allowed=rng.random() < 0.3, instant_book=rng.random() < 0.7,
+                pets_allowed=rng.random() < 0.3,
             )
             listing.photos = _photos(cover, covers, rng)
             picked = {a.slug: a for a in rng.sample(amenities, rng.randint(8, 18))}

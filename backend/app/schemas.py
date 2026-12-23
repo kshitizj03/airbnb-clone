@@ -137,7 +137,6 @@ class ListingDetail(ListingCard):
     host: HostOut
     rating_breakdown: RatingBreakdown
     pets_allowed: bool
-    instant_book: bool
     cleaning_fee: int
     max_guests: int
 
@@ -268,7 +267,6 @@ class ListingIn(BaseModel):
     beds: Count
     bathrooms: Count
     pets_allowed: bool
-    instant_book: bool
     amenity_slugs: list[str]
     photo_urls: PhotoUrls
 
@@ -291,7 +289,6 @@ class ListingPatch(BaseModel):
     beds: Count | None = None
     bathrooms: Count | None = None
     pets_allowed: bool | None = None
-    instant_book: bool | None = None
     amenity_slugs: list[str] | None = None
     photo_urls: PhotoUrls | None = None
 

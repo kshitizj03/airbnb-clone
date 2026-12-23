@@ -20,7 +20,7 @@ def make_listing(db, host, **overrides) -> Listing:
         "property_type": "flat", "place_type": "entire_home", "address": "1 Test Road",
         "city": "Goa", "state": "Goa", "country": "India", "latitude": 15.5, "longitude": 73.8,
         "price_per_night": 4000, "cleaning_fee": 500, "max_guests": 4, "bedrooms": 1, "beds": 1,
-        "bathrooms": 1, "pets_allowed": False, "instant_book": True,
+        "bathrooms": 1, "pets_allowed": False,
     }
     fields.update(overrides)
     listing = Listing(**fields)

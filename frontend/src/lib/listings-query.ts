@@ -4,7 +4,7 @@ import type { SearchParams } from "./search-params";
 /** The part of a search the Filters modal edits. `pets` is the guest count in the URL; > 0 means "allows pets". */
 export type Filters = Pick<
   SearchParams,
-  "minPrice" | "maxPrice" | "placeType" | "propertyTypes" | "amenities" | "bedrooms" | "beds" | "bathrooms" | "instantBook" | "pets"
+  "minPrice" | "maxPrice" | "placeType" | "propertyTypes" | "amenities" | "bedrooms" | "beds" | "bathrooms" | "pets"
 >;
 
 export const NO_FILTERS: Filters = {
@@ -16,14 +16,13 @@ export const NO_FILTERS: Filters = {
   bedrooms: undefined,
   beds: undefined,
   bathrooms: undefined,
-  instantBook: undefined,
   pets: 0,
 };
 
 /** How many filters are on (each amenity and property type counts; min and max price count once). */
 export function filterCount(f: Filters): number {
   return (
-    [f.placeType, f.bedrooms, f.beds, f.bathrooms, f.instantBook, f.pets > 0, f.minPrice !== undefined || f.maxPrice !== undefined].filter(Boolean)
+    [f.placeType, f.bedrooms, f.beds, f.bathrooms, f.pets > 0, f.minPrice !== undefined || f.maxPrice !== undefined].filter(Boolean)
       .length +
     f.propertyTypes.length +
     f.amenities.length
@@ -50,7 +49,6 @@ export function listingsQuery(s: SearchParams, page = 1): string {
   set("bedrooms", s.bedrooms);
   set("beds", s.beds);
   set("bathrooms", s.bathrooms);
-  if (s.instantBook) q.set("instant_book", "true");
   if (s.pets > 0) q.set("pets", "true");
   q.set("page", String(page));
   return q.toString();

@@ -60,7 +60,7 @@ The UI keeps Airbnb's look and wording on purpose. No Airbnb assets (logo files,
 
 | Area | What exists |
 |---|---|
-| Search | Location autocomplete, dates, guests, price range, place and property type, bedrooms/beds/bathrooms, amenities, instant book, pets, pagination (18 per page), map with price pins. Search state lives in the URL, so searches are shareable |
+| Search | Location autocomplete, dates, guests, price range, place and property type, bedrooms/beds/bathrooms, amenities, pets, pagination (18 per page), map with price pins. Search state lives in the URL, so searches are shareable |
 | Listing page | Photo gallery and modal, amenities, description, reviews with rating breakdown and sorting, location map, availability calendar with booked dates blocked, booking card with a live price quote, Superhost badge |
 | Booking | Server-computed price breakdown, checkout with a validated (mock) card form, confirmation page, Trips list, cancellation of upcoming stays, a star-rated review of each completed stay (overall plus six categories) |
 | Wishlists | Heart a listing (creates or picks a wishlist), wishlist pages, remove items, delete lists |
@@ -276,7 +276,7 @@ All routes are under `/api`; interactive docs are at `/docs` on the API URL. Eve
 | GET | `/api/destinations` | - | Up to 8 matching cities with listing counts (`q`) |
 | GET | `/api/health` | - | `{"ok": true}` |
 
-Search parameters for `GET /api/listings`: `location`, `check_in` + `check_out` (both or neither; excludes listings with an overlapping confirmed booking), `guests`, `min_price`, `max_price`, `place_type`, `property_types`, `amenities` (comma-separated slugs, all required), `bedrooms`, `beds`, `bathrooms` (minimums), `instant_book`, `pets`, `page`.
+Search parameters for `GET /api/listings`: `location`, `check_in` + `check_out` (both or neither; excludes listings with an overlapping confirmed booking), `guests`, `min_price`, `max_price`, `place_type`, `property_types`, `amenities` (comma-separated slugs, all required), `bedrooms`, `beds`, `bathrooms` (minimums), `pets`, `page`.
 
 Photo uploads are not part of the API: the frontend's `POST /upload` (multipart field `file`) returns `{url}` with 201, or 401, 413, 415, 422, or 503 `uploads_unavailable` when no Blob token is configured.
 
@@ -317,7 +317,7 @@ python -m app.seed
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 26 users (6 hosts, 20 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 849 bookings and 826 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(12)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
+`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 26 users (6 hosts, 20 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 848 bookings and 825 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(16)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
 
 The API is at http://127.0.0.1:8000 (`/` redirects to `/docs`).
 

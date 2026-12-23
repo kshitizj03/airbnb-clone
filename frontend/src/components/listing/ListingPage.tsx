@@ -114,7 +114,7 @@ function Listing({ listing }: { listing: ListingDetail }) {
   const locationScore = listing.rating_breakdown.location ?? 0;
   const candidates: (Highlight | false)[] = [
     [CalendarX, "Free cancellation before check-in", "Cancel any time before your stay for a full refund."],
-    listing.instant_book && [Zap, "Instant Book", "Book right away, no need to wait for the host."],
+    [Zap, "Instant Book", "Book right away, no need to wait for the host."],
     locationScore >= 4.5 && [MapPin, "Great location", `Recent guests gave the location ${locationScore.toFixed(1)} out of 5.`],
     listing.pets_allowed && [PawPrint, "Pets welcome", "Bring your furry friends along."],
     hasAmenity("dedicated-workspace") && [Star, "Dedicated workspace", "A space that is great for working remotely."],

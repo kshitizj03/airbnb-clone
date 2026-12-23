@@ -21,7 +21,6 @@ export interface Draft {
   description: string;
   price_per_night: number;
   cleaning_fee: number;
-  instant_book: boolean;
   pets_allowed: boolean;
 }
 
@@ -44,13 +43,12 @@ export const EMPTY_DRAFT: Draft = {
   description: "",
   price_per_night: 0,
   cleaning_fee: 0,
-  instant_book: false,
   pets_allowed: false,
 };
 
 export type Location = Pick<Draft, "address" | "city" | "state" | "country" | "latitude" | "longitude">;
 export type Basics = Pick<Draft, "max_guests" | "bedrooms" | "beds" | "bathrooms">;
-export type Pricing = Pick<Draft, "price_per_night" | "cleaning_fee" | "instant_book" | "pets_allowed">;
+export type Pricing = Pick<Draft, "price_per_night" | "cleaning_fee" | "pets_allowed">;
 
 export const MAX_PRICE = 1_000_000;
 /** Same rule as the API (backend/app/schemas.py): https photos from Unsplash or our Vercel Blob store. */
@@ -68,7 +66,7 @@ export const SECTION_KEYS: Record<SectionId, (keyof Draft)[]> = {
   photos: ["photo_urls"],
   title: ["title"],
   description: ["description"],
-  pricing: ["price_per_night", "cleaning_fee", "instant_book", "pets_allowed"],
+  pricing: ["price_per_night", "cleaning_fee", "pets_allowed"],
 };
 
 const inRange = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -128,7 +126,6 @@ export function toDraft(l: ListingDetail): Draft {
     description: l.description,
     price_per_night: l.price_per_night,
     cleaning_fee: l.cleaning_fee,
-    instant_book: l.instant_book,
     pets_allowed: l.pets_allowed,
   };
 }

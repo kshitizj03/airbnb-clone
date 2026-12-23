@@ -69,8 +69,7 @@ export function PriceField({ value, onChange, error }: Props) {
         />
       </div>
 
-      <div className="mt-4 divide-y divide-bebe">
-        <Toggle label="Instant Book" hint="Guests can book without waiting for your approval." on={value.instant_book} onClick={() => set({ instant_book: !value.instant_book })} />
+      <div className="mt-4">
         <Toggle label="Allows pets" hint="Guests may bring their pets." on={value.pets_allowed} onClick={() => set({ pets_allowed: !value.pets_allowed })} />
       </div>
     </div>

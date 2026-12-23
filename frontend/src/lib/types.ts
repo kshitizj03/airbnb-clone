@@ -78,7 +78,6 @@ export interface ListingDetail extends ListingCard {
   host: Host;
   rating_breakdown: RatingBreakdown;
   pets_allowed: boolean;
-  instant_book: boolean;
   cleaning_fee: number;
   max_guests: number;
 }

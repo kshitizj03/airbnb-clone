@@ -25,7 +25,7 @@ def _payload(**extra):
         title="Cosy loft", description="Bright loft near the beach", property_type="flat",
         place_type="entire_home", address="2 Beach Road", city="Goa", state="Goa",
         country="India", latitude=15.5, longitude=73.8, price_per_night=3000, cleaning_fee=400,
-        max_guests=3, bedrooms=1, beds=2, bathrooms=1, pets_allowed=True, instant_book=False,
+        max_guests=3, bedrooms=1, beds=2, bathrooms=1, pets_allowed=True,
         **{"amenity_slugs": [], "photo_urls": [PHOTO], **extra})
 
 
