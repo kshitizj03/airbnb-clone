@@ -12,7 +12,7 @@ from app.cards import rated_listings, rating_order, to_card
 from app.db import get_db
 from app.errors import AppError
 from app.models import Amenity, Booking, Listing, ListingPhoto, Review, User, listing_amenities
-from app.pricing import BOOKING_WINDOW_DAYS, quote, validate_stay
+from app.pricing import BOOKING_WINDOW_DAYS, quote, validate_dates, validate_stay
 from app.schemas import (
     DB_INT_MAX,
     MAX_GUESTS,
@@ -45,9 +45,8 @@ def _check_dates(check_in: date | None, check_out: date | None) -> None:
         raise AppError(422, "invalid_dates", "Pick both check-in and check-out dates.",
                        {"check_in": "Required with check_out.",
                         "check_out": "Required with check_in."})
-    if check_in and check_out <= check_in:
-        raise AppError(422, "invalid_dates", "Check-out must be after check-in.",
-                       {"check_out": "Must be after check_in."})
+    if check_in:
+        validate_dates(check_in, check_out)
 
 
 def _csv(value: str | None) -> list[str]:
@@ -166,10 +165,10 @@ def _detail(db: Session, listing: Listing, user: User | None) -> ListingDetail:
     )
     host = listing.host
     card = to_card(listing, averages[0], averages[7]).model_dump()
+    card["photos"] = [p.url for p in listing.photos]  # detail shows all, cards only 5
     is_owner = user is not None and user.id == host.id
     if is_owner:  # the editor needs the exact pin
         card |= {"latitude": listing.latitude, "longitude": listing.longitude}
-    card["photos"] = [p.url for p in listing.photos]  # detail shows all, cards only 5
     return ListingDetail(
         **card,
         description=listing.description, address=listing.address if is_owner else None,

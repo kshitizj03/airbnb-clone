@@ -2,9 +2,13 @@ from datetime import date, datetime, timedelta
 
 from app.clock import today
 from app.models import Amenity
-from app.pricing import quote
+from app.pricing import BOOKING_WINDOW_DAYS, quote
 from app.routers.listings import is_superhost
 from tests.factories import make_booking, make_listing, make_review, make_user
+
+
+def _day(n):
+    return today() + timedelta(days=n)
 
 
 def _ids(r):
@@ -23,18 +27,18 @@ def test_search_location_case_insensitive(client, db):
 def test_search_excludes_overlapping_confirmed_booking(client, db):
     host, guest = make_user(db, "h@x.com"), make_user(db, "g@x.com")
     listing = make_listing(db, host)
-    make_booking(db, listing, guest, date(2027, 1, 10), date(2027, 1, 14))
-    hidden = client.get("/api/listings", params={"check_in": "2027-01-12", "check_out": "2027-01-15"})
+    make_booking(db, listing, guest, _day(10), _day(14))
+    hidden = client.get("/api/listings", params={"check_in": _day(12), "check_out": _day(15)})
     assert _ids(hidden) == []
-    shown = client.get("/api/listings", params={"check_in": "2027-01-14", "check_out": "2027-01-16"})
+    shown = client.get("/api/listings", params={"check_in": _day(14), "check_out": _day(16)})
     assert _ids(shown) == [listing.id]
 
 
 def test_search_ignores_cancelled_bookings(client, db):
     host, guest = make_user(db, "h@x.com"), make_user(db, "g@x.com")
     listing = make_listing(db, host)
-    make_booking(db, listing, guest, date(2027, 1, 10), date(2027, 1, 14), status="cancelled")
-    r = client.get("/api/listings", params={"check_in": "2027-01-12", "check_out": "2027-01-15"})
+    make_booking(db, listing, guest, _day(10), _day(14), status="cancelled")
+    r = client.get("/api/listings", params={"check_in": _day(12), "check_out": _day(15)})
     assert _ids(r) == [listing.id]
 
 
@@ -65,10 +69,10 @@ def test_search_price_and_amenities_filters(client, db):
 
 
 def test_search_check_in_without_check_out_422(client):
-    r = client.get("/api/listings", params={"check_in": "2027-01-12"})
+    r = client.get("/api/listings", params={"check_in": _day(12)})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "invalid_dates"
-    r = client.get("/api/listings", params={"check_in": "2027-01-12", "check_out": "2027-01-12"})
+    r = client.get("/api/listings", params={"check_in": _day(12), "check_out": _day(12)})
     assert r.status_code == 422
     assert client.get("/api/listings", params={"page": 0}).status_code == 422
 
@@ -104,13 +108,25 @@ def test_search_orders_by_rating_and_cards_have_rating(client, db):
     assert items[1]["rating"] is None and items[1]["total"] is None and items[1]["nights"] is None
 
 
+def test_search_refuses_dates_that_cannot_be_booked(client):
+    def search(start, nights):
+        r = client.get("/api/listings",
+                       params={"check_in": _day(start), "check_out": _day(start + nights)})
+        return r.status_code, r.json().get("error", {}).get("code")
+
+    assert search(-1, 2) == (422, "past_dates")
+    assert search(BOOKING_WINDOW_DAYS, 2) == (422, "too_far_ahead")
+    assert search(5, 366) == (422, "too_long")
+    assert search(BOOKING_WINDOW_DAYS - 1, 365) == (200, None)
+
+
 def test_card_total_matches_pricing(client, db):
     host = make_user(db, "h@x.com")
     make_listing(db, host, price_per_night=4200, cleaning_fee=500)
-    params = {"check_in": "2026-12-10", "check_out": "2026-12-14"}
-    item = client.get("/api/listings", params=params).json()["items"][0]
+    a, b = _day(10), _day(14)
+    item = client.get("/api/listings", params={"check_in": a, "check_out": b}).json()["items"][0]
     assert item["nights"] == 4
-    assert item["total"] == quote(4200, 500, date(2026, 12, 10), date(2026, 12, 14)).total == 20587
+    assert item["total"] == quote(4200, 500, a, b).total == 20587
 
 
 def test_detail_and_404_for_deleted(client, db):

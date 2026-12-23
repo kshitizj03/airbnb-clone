@@ -1,9 +1,9 @@
 "use client";
 
-import { format, startOfDay } from "date-fns";
+import { addDays, format, startOfDay } from "date-fns";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
-import { isBookedNight, isDayDisabled, istToday, nextRange, type BookedRange, type DateRange } from "@/lib/date-range";
+import { isBookedNight, isDayDisabled, istToday, MAX_DAYS, nextRange, type BookedRange, type DateRange } from "@/lib/date-range";
 
 interface DateRangeCalendarProps {
   value: DateRange;
@@ -28,6 +28,7 @@ export function DateRangeCalendar({ value, onChange, months = 2, disabledRanges 
       navLayout="around"
       today={istToday()} // the server's clock is UTC
       startMonth={min}
+      endMonth={addDays(value.from ?? min, MAX_DAYS)}
       defaultMonth={value.from ?? min}
       disabled={(day) => isDayDisabled(startOfDay(day), value, disabledRanges, min)}
       modifiers={{ booked: (day) => isBookedNight(startOfDay(day), disabledRanges) }}

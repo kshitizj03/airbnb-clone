@@ -363,7 +363,7 @@ ruff check .                    # lint, with the venv active
 python -m pytest
 ```
 
-The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 108 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
+The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 112 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
 
 Frontend:
 
@@ -398,7 +398,7 @@ The check scripts import TypeScript directly, which needs Node 22.18 or newer. C
 - A user becomes a host by creating a listing; there is no separate host sign-up.
 - The public API gives a map position rounded to about 500 m and no street address. The owner sees both in the editor, and the guest sees the address on the trip page once the booking is confirmed.
 - A booking is confirmed immediately (no host approval step), and only stays that have not started can be cancelled.
-- Check-in must be within the next 365 days (the window the availability calendar shows), and a stay is at most 365 nights. Without that limit, a booking in a far-future year would stay "upcoming" forever and stop the host from ever deleting the listing.
+- Check-in must be within the next 365 days (the window the availability calendar shows), and a stay is at most 365 nights. Search and the calendar follow the same limits. Without that limit, a booking in a far-future year would stay "upcoming" forever and stop the host from ever deleting the listing.
 - Photos are Unsplash URLs or uploads to the app's Vercel Blob store: the API (and the wizard) only accept https links from `images.unsplash.com` or `*.public.blob.vercel-storage.com`. Vercel functions accept request bodies up to about 4.5 MB, so uploads are capped at 4 MB. The map uses OpenStreetMap tiles.
 - "Today" is computed in Asia/Kolkata for date validation, by the API and by the calendars and trip tabs in the browser.
 - No migrations: `python -m app.seed` only creates missing tables, so a change to an existing table needs `--reset` (which deletes all data).

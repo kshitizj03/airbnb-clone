@@ -38,9 +38,8 @@ def quote(nightly_price: int, cleaning_fee: int, check_in: date, check_out: date
                       base + service_fee + taxes)
 
 
-def validate_stay(listing: Listing, check_in: date, check_out: date, adults: int, children: int,
-                  infants: int, pets: int) -> None:
-    """Raise AppError(422) if the dates or guest counts are not allowed for this listing."""
+def validate_dates(check_in: date, check_out: date) -> None:
+    """Raise AppError(422) for dates no listing can be booked on. Search uses the same rules."""
     if check_in < clock.today():
         raise AppError(422, "past_dates", "Check-in cannot be in the past.",
                        {"check_in": "Pick today or a later date."})
@@ -53,6 +52,12 @@ def validate_stay(listing: Listing, check_in: date, check_out: date, adults: int
                        {"check_out": "Must be after check_in."})
     if (check_out - check_in).days > 365:
         raise AppError(422, "too_long", "Stays are limited to 365 nights.")
+
+
+def validate_stay(listing: Listing, check_in: date, check_out: date, adults: int, children: int,
+                  infants: int, pets: int) -> None:
+    """Raise AppError(422) if the dates or guest counts are not allowed for this listing."""
+    validate_dates(check_in, check_out)
     if adults < 1:
         raise AppError(422, "no_adults", "At least one adult is required.", {"adults": "Min 1."})
     if adults + children > listing.max_guests:  # infants and pets do not count

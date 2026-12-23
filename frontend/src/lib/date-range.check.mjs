@@ -16,6 +16,13 @@ assert.equal(isDayDisabled(d("2026-12-20"), { from: d("2026-12-08") }, booked, m
 assert.equal(canSelectRange(d("2026-12-14"), d("2026-12-16"), booked), true);
 assert.equal(canSelectRange(d("2026-12-08"), d("2026-12-08"), booked), false, "zero nights");
 
+// The API's limits: check-in within 365 days, at most 365 nights.
+assert.equal(isDayDisabled(d("2027-11-30"), {}, [], min), false, "last check-in day");
+assert.equal(isDayDisabled(d("2027-12-01"), {}, [], min), true, "check-in too far ahead");
+assert.equal(isDayDisabled(d("2027-12-05"), { from: d("2027-11-30") }, [], min), false, "check-out may be later");
+assert.equal(isDayDisabled(d("2027-12-01"), { from: d("2026-12-01") }, [], min), false, "365 nights");
+assert.equal(isDayDisabled(d("2027-12-02"), { from: d("2026-12-01") }, [], min), true, "366 nights");
+
 const first = nextRange(d("2026-12-03"), {}, booked, min);
 assert.deepEqual(first, { from: d("2026-12-03") });
 assert.deepEqual(nextRange(d("2026-12-05"), first, booked, min), { from: d("2026-12-03"), to: d("2026-12-05") });

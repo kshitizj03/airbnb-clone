@@ -9,7 +9,7 @@ import { ListingCard } from "@/components/listing/ListingCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCurrentSearch } from "@/hooks/useCurrentSearch";
 import { useWishlists } from "@/hooks/useWishlists";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { listingsQuery, NO_FILTERS, type Filters } from "@/lib/listings-query";
 import { searchHref, toQuery, type SearchParams } from "@/lib/search-params";
 import type { Amenity, ListingCard as Listing, Page } from "@/lib/types";
@@ -23,6 +23,9 @@ const ListingsMap = dynamic(() => import("@/components/map/ListingsMap").then((m
   loading: () => <div className="size-full bg-bebe" />,
 });
 
+/** The API said these search values cannot work (dates in the past, for example): trying again will not help. */
+const isRefused = (e: unknown): e is ApiError => e instanceof ApiError && e.status === 422;
+
 export function SearchResults() {
   const router = useRouter();
   const search = useCurrentSearch();
@@ -33,11 +36,13 @@ export function SearchResults() {
 
   const page = Math.max(1, search.page ?? 1); // ?page=0 reads as page 1
   const query = listingsQuery(search, page);
-  const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
+  const { data, isPending, isError, error, isPlaceholderData, refetch } = useQuery({
     queryKey: ["search", query],
     queryFn: () => api<Page<Listing>>(`/api/listings?${query}`),
     placeholderData: keepPreviousData, // keep the old results (dimmed) while a filter change loads
+    retry: (failures, e) => !isRefused(e) && failures < 3,
   });
+  const refused = isRefused(error);
   const { data: amenities = [] } = useQuery({
     queryKey: ["amenities"],
     queryFn: () => api<Amenity[]>("/api/amenities"),
@@ -83,11 +88,13 @@ export function SearchResults() {
 
           {isError ? (
             <div className="flex flex-col items-center gap-3 py-24 text-center">
-              <p className="text-section">Something went wrong</p>
-              <p className="text-secondary">We could not load the homes. Please try again.</p>
-              <button type="button" onClick={() => refetch()} className="mt-2 h-12 rounded-8 bg-hof px-6 text-button text-on-hof hover:bg-hof-hover">
-                Try again
-              </button>
+              <p className="text-section">{refused ? "Change your search" : "Something went wrong"}</p>
+              <p className="text-secondary">{refused ? error.message : "We could not load the homes. Please try again."}</p>
+              {!refused && (
+                <button type="button" onClick={() => refetch()} className="mt-2 h-12 rounded-8 bg-hof px-6 text-button text-on-hof hover:bg-hof-hover">
+                  Try again
+                </button>
+              )}
             </div>
           ) : isPending ? (
             <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 2xl:grid-cols-3">
