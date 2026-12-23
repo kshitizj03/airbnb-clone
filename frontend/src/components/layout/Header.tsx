@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Compass, ConciergeBell, House, LayoutGrid } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { usePath } from "@/hooks/usePath";
 import { Logo } from "./Logo";
 import { MobileSearch } from "./MobileSearch";
 import { CompactSearch, SearchBar, type Segment } from "./SearchBar";
@@ -45,7 +45,7 @@ function RightControls() {
 }
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const logoOnly = isLogoOnlyRoute(pathname);
   const onHome = pathname === "/";
 

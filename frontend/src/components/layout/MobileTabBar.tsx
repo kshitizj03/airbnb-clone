@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Heart, MessageSquare, Plane, Search, User as UserIcon, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { usePath } from "@/hooks/usePath";
 import { useAuthModal } from "./AuthModal";
 
 interface Tab {
@@ -13,7 +13,7 @@ interface Tab {
 }
 
 export function MobileTabBar() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const { user } = useAuth();
   const authModal = useAuthModal();
 
