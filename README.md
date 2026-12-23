@@ -316,7 +316,7 @@ python -m app.seed
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 10 users (6 hosts, 4 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 769 bookings and 746 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(12)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
+`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 26 users (6 hosts, 20 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 849 bookings and 826 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(12)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
 
 The API is at http://127.0.0.1:8000 (`/` redirects to `/docs`).
 
@@ -362,7 +362,7 @@ ruff check .                    # lint, with the venv active
 python -m pytest
 ```
 
-The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 103 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
+The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 105 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
 
 Frontend:
 

@@ -118,7 +118,7 @@ def test_seed_is_deterministic(db):
 def test_seed_is_complete(db):
     seed(db)
     assert db.scalar(select(func.count(Listing.id))) >= 78
-    assert db.scalar(select(func.count(User.id))) == 10
+    assert db.scalar(select(func.count(User.id))) == 26
     assert all(len(listing.photos) == 5 for listing in db.scalars(select(Listing)))
     assert db.scalar(select(func.count(Booking.id)).where(Booking.check_in > today())) >= 15
     unreviewed = (select(func.count(Booking.id)).join(User, User.id == Booking.guest_id)
@@ -127,7 +127,7 @@ def test_seed_is_complete(db):
                          Booking.check_out <= today()))
     assert db.scalar(unreviewed) == 3  # past stays the demo guest can still review
     seed(db)  # second call is a no-op
-    assert db.scalar(select(func.count(User.id))) == 10
+    assert db.scalar(select(func.count(User.id))) == 26
 
 
 def test_seed_listings_are_believable(db):
@@ -159,6 +159,20 @@ def test_seed_listings_are_believable(db):
     assert all(len(set(c)) == len(c) for c in covers.values())  # no repeats within a city
     for host in db.scalars(select(User).where(User.is_host)):
         assert today().year - host.created_at.year >= 2  # "Superhost · New host" made no sense
+
+
+def test_seed_reviews_do_not_repeat_on_a_listing(db):
+    seed(db)
+    for listing in db.scalars(select(Listing)):
+        for values in ([r.comment for r in listing.reviews], [r.author_id for r in listing.reviews]):
+            assert len(values) == len(set(values)), listing.title
+
+
+def test_seed_demo_guest_has_upcoming_trips(db):
+    seed(db)
+    upcoming = (select(func.count(Booking.id)).join(User, User.id == Booking.guest_id)
+                .where(User.email == "demo.guest@airbnb-clone.test", Booking.check_in > today()))
+    assert db.scalar(upcoming) >= 3
 
 
 def test_seed_ratings_look_like_airbnb(db):

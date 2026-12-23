@@ -34,7 +34,8 @@ def _booking(listing: Listing, guest: User, check_in, nights: int, rng: random.R
     )
 
 
-def _review(booking: Booking, p_five: float, rng: random.Random) -> Review:
+def _review(booking: Booking, p_five: float, comments: dict[int, list[str]],
+            rng: random.Random) -> Review:
     # Airbnb-like: mostly 5s, some 4s, rare 3s. p_five is the listing's quality.
     rating = 5 if rng.random() < p_five else (3 if rng.random() < 0.06 else 4)
 
@@ -46,7 +47,7 @@ def _review(booking: Booking, p_five: float, rng: random.Random) -> Review:
     return Review(
         booking=booking, listing=booking.listing, author=booking.guest,
         rating=rating, **scores,
-        comment=rng.choice(REVIEW_COMMENTS[rating]),
+        comment=comments[rating].pop(),
         created_at=datetime.combine(booking.check_out, time(10, 0)),
     )
 
@@ -118,11 +119,13 @@ def seed(db: Session) -> None:
     for listing in listings:
         end = now - timedelta(days=rng.randint(3, 20))
         p_five = rng.choices([0.98, 0.85, 0.65], weights=[45, 40, 15])[0]  # listing quality tier
-        for _ in range(rng.randint(5, 15)):
+        # Shuffled decks: no guest or comment comes up twice on one listing.
+        comments = {stars: rng.sample(texts, len(texts)) for stars, texts in REVIEW_COMMENTS.items()}
+        for guest in rng.sample(guests, rng.randint(5, 15)):
             nights = rng.randint(2, 5)
-            booking = _booking(listing, rng.choice(guests), end - timedelta(days=nights), nights, rng)
+            booking = _booking(listing, guest, end - timedelta(days=nights), nights, rng)
             db.add(booking)
-            reviews.append(_review(booking, p_five, rng))
+            reviews.append(_review(booking, p_five, comments, rng))
             db.add(reviews[-1])
             end -= timedelta(days=nights + rng.randint(2, 15))
 
@@ -138,9 +141,11 @@ def seed(db: Session) -> None:
     db.flush()
 
     # Future stays on distinct listings (one each), so they cannot overlap either.
-    for listing in rng.sample(listings, N_FUTURE_BOOKINGS):
+    # The first few are the demo guest's, so the Trips page has something coming up.
+    for i, listing in enumerate(rng.sample(listings, N_FUTURE_BOOKINGS)):
+        guest = guests[0] if i < 3 else rng.choice(guests)
         start = now + timedelta(days=rng.randint(7, 150))
-        db.add(_booking(listing, rng.choice(guests), start, rng.randint(2, 6), rng))
+        db.add(_booking(listing, guest, start, rng.randint(2, 6), rng))
     db.commit()
 
 

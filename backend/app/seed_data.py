@@ -42,11 +42,28 @@ HOSTS = [
     ("Arjun Kapoor", "arjun.kapoor@airbnb-clone.test"),
     ("Kavya Reddy", "kavya.reddy@airbnb-clone.test"),
 ]
+# At least 15, the most past stays a listing gets: each one has a different guest.
 GUESTS = [
     ("Priya Sharma", "demo.guest@airbnb-clone.test"),
     ("Aditya Verma", "aditya.verma@airbnb-clone.test"),
     ("Sneha Kulkarni", "sneha.kulkarni@airbnb-clone.test"),
     ("Imran Qureshi", "imran.qureshi@airbnb-clone.test"),
+    ("Neha Gupta", "neha.gupta@airbnb-clone.test"),
+    ("Karthik Subramanian", "karthik.subramanian@airbnb-clone.test"),
+    ("Tanvi Deshpande", "tanvi.deshpande@airbnb-clone.test"),
+    ("Joseph Fernandes", "joseph.fernandes@airbnb-clone.test"),
+    ("Harpreet Kaur", "harpreet.kaur@airbnb-clone.test"),
+    ("Rahul Banerjee", "rahul.banerjee@airbnb-clone.test"),
+    ("Fatima Sheikh", "fatima.sheikh@airbnb-clone.test"),
+    ("Siddharth Joshi", "siddharth.joshi@airbnb-clone.test"),
+    ("Divya Menon", "divya.menon@airbnb-clone.test"),
+    ("Manish Agarwal", "manish.agarwal@airbnb-clone.test"),
+    ("Ritika Malhotra", "ritika.malhotra@airbnb-clone.test"),
+    ("Suresh Pillai", "suresh.pillai@airbnb-clone.test"),
+    ("Ishita Ghosh", "ishita.ghosh@airbnb-clone.test"),
+    ("Nikhil Rao", "nikhil.rao@airbnb-clone.test"),
+    ("Pooja Bhatt", "pooja.bhatt@airbnb-clone.test"),
+    ("Dev Chauhan", "dev.chauhan@airbnb-clone.test"),
 ]
 
 # city: (state, country, price band low, price band high,
@@ -244,23 +261,45 @@ DESCRIPTIONS = [
     "A bright, airy home with a private balcony. Perfect for working remotely in the day and exploring in the evening.",
 ]
 
+# A listing never shows the same comment twice, so each list must outlast one listing's reviews.
 REVIEW_COMMENTS = {
     5: [
         "Absolutely loved our stay. Spotless, exactly as pictured and the host was very responsive.",
         "Beautiful place and a wonderful location. We would book again without thinking twice.",
         "Everything was perfect, from the check-in to the little welcome snacks. Highly recommended.",
-        "Felt like a home away from home. The beds were very comfortable and the views were stunning.",
+        "Felt like a home away from home. The beds were very comfortable and we slept so well.",
         "Great value for money. The host gave us excellent restaurant suggestions.",
+        "One of the best stays we have had in India. The photos do not do it justice.",
+        "Super clean, quiet at night and close to everything we wanted to see.",
+        "Our host met us at the door, showed us around and was a message away the whole time.",
+        "Came for a weekend and wished we had booked the whole week.",
+        "Travelled with my parents and they loved it. Comfortable, safe and easy to reach.",
+        "Fast wifi and a proper place to sit, so I could work in the mornings and explore after.",
+        "Thoughtful touches everywhere: filter coffee, fresh towels and a handwritten list of places to eat.",
+        "Check-in took two minutes and the place was even nicer than we expected.",
+        "Lovely, calm and very well kept. You can tell the host cares about it.",
+        "Perfect base for our trip. Cabs were easy to find and there were good cafes nearby.",
+        "Celebrated our anniversary here and the host left us a cake. We will be back.",
+        "No surprises at all: what you see in the listing is what you get. Five stars.",
+        "Our flight was late and the host still waited up for us. Wonderful hospitality.",
     ],
     4: [
         "Lovely stay overall. The place was clean and comfortable, just a little noisy in the evening.",
-        "Good location and a friendly host. The kitchen could have had a few more utensils.",
+        "Good location and a friendly host. A few more plug points would have helped.",
         "Nice property, matches the photos. Check-in was smooth and the wifi was reliable.",
         "We enjoyed our trip. Hot water took a minute to warm up but everything else was great.",
+        "Comfortable and well located. The last stretch of road is narrow, so take a small cab.",
+        "Very good stay. The mattress was a bit firm for me, but my partner loved it.",
+        "Clean, cosy and good value. The wifi dropped once or twice during calls.",
+        "Helpful host and a pretty place. Parking was a little tight.",
+        "Would stay again. The directions could be clearer if you arrive after dark.",
+        "Pleasant stay and quick replies from the host. The bathroom is on the smaller side.",
     ],
     3: [
         "Decent place for the price. Needed a bit more cleaning when we arrived but the host fixed it quickly.",
         "Location is good but the room was smaller than expected. Fine for a short stay.",
+        "Okay for a night or two. The AC was noisy, though the host did send someone to look at it.",
+        "Friendly host, but check-in was delayed by an hour and the street was loud at night.",
     ],
 }
 
