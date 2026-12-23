@@ -54,8 +54,9 @@ def _csv(value: str | None) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()] if value else []
 
 
-def get_live_listing(db: Session, listing_id: int) -> Listing:
-    listing = db.get(Listing, listing_id)
+def get_live_listing(db: Session, listing_id: int, lock: bool = False) -> Listing:
+    """lock=True (SELECT ... FOR UPDATE) makes bookings and host changes to one listing take turns."""
+    listing = db.get(Listing, listing_id, with_for_update=lock)
     if listing is None or listing.deleted_at is not None:
         raise AppError(404, "listing_not_found", "This listing does not exist.")
     return listing
@@ -214,7 +215,7 @@ def create_listing(body: ListingIn, db: Session = Depends(get_db),
 
 
 def _owned_listing(db: Session, listing_id: int, user: User) -> Listing:
-    listing = get_live_listing(db, listing_id)
+    listing = get_live_listing(db, listing_id, lock=True)
     if listing.host_id != user.id:
         raise AppError(403, "not_owner", "You can only change your own listings.")
     return listing

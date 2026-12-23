@@ -30,12 +30,12 @@ def _get_booking(db: Session, booking_id: int, user: User, guest_only: bool) -> 
 @router.post("", response_model=BookingOut, status_code=201)
 def create_booking(body: BookingIn, db: Session = Depends(get_db),
                    user: User = Depends(current_user)):
-    listing = get_live_listing(db, body.listing_id)
+    listing = get_live_listing(db, body.listing_id, lock=True)
     validate_stay(listing, body.check_in, body.check_out, body.adults, body.children,
                   body.infants, body.pets)
     if listing.host_id == user.id:
         raise AppError(403, "own_listing", "You cannot book your own listing.")
-    # Friendly early answer; the exclusion constraint (models.py) is what makes it race-proof.
+    # Friendly early answer; the exclusion constraint (models.py) is the guarantee.
     if has_overlap(db, listing.id, body.check_in, body.check_out):
         raise AppError(409, "dates_unavailable", "Those dates are already booked.")
     q = quote(listing.price_per_night, listing.cleaning_fee, body.check_in, body.check_out)

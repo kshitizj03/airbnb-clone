@@ -19,6 +19,7 @@ WHERE (status = 'confirmed')
 
 - Two confirmed stays on one listing cannot share a night. A checkout day can still be the next check-in, because the range leaves out its last day.
 - The API checks first to give a friendly answer. If a request loses the race anyway, the constraint error (SQLSTATE 23P01) becomes the same `409 dates_unavailable`.
+- Booking a listing and deleting it take turns (`SELECT ... FOR UPDATE` on the listing row), so nobody ends up with a confirmed stay in a deleted home.
 - [A test](backend/tests/test_bookings.py) fires two bookings at once with the first check switched off. Exactly one gets through.
 
 ## Live demo

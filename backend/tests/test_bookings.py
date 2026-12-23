@@ -1,12 +1,15 @@
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
+from sqlalchemy import func
 
 from app import clock
 from app.clock import today
+from app.models import Booking
 from app.pricing import BOOKING_WINDOW_DAYS
+from app.routers.listings import get_live_listing
 from tests.factories import make_booking, make_listing, make_user
 
 
@@ -80,6 +83,36 @@ def test_concurrent_double_booking_only_one_wins(client, db, monkeypatch):
         # result() re-raises a thread's exception here, and gives up after the timeout.
         statuses = [f.result(timeout=30) for f in futures]
     assert sorted(statuses) == [201, 409]
+
+
+def _while_uncommitted(db, request):
+    """Send the request while db holds uncommitted changes; it must wait for them to commit."""
+    with ThreadPoolExecutor(1) as pool:
+        future = pool.submit(request)
+        waited = not wait([future], timeout=1).done
+        db.commit()
+        assert waited, future.result().text
+        return future.result(timeout=10)
+
+
+def test_booking_waits_for_a_delete_in_progress(client, db):
+    _, _, listing = _setup(db, client)
+    listing.deleted_at = func.now()
+    db.flush()  # the host's delete, not committed yet
+    r = _while_uncommitted(db, lambda: client.post("/api/bookings", json=_body(listing, 5, 2)))
+    _error(r, 404, "listing_not_found")
+
+
+def test_delete_waits_for_a_booking_in_progress(client, db):
+    _, guest, listing = _setup(db, client)
+    _login(client, "h@x.com")
+    get_live_listing(db, listing.id, lock=True)  # what create_booking does first
+    db.add(Booking(listing_id=listing.id, guest_id=guest.id, check_in=today() + timedelta(days=5),
+                   check_out=today() + timedelta(days=7), adults=1, nights=2, nightly_price=4000,
+                   cleaning_fee=0, service_fee=0, taxes=0, total=8000))
+    db.flush()
+    r = _while_uncommitted(db, lambda: client.delete(f"/api/listings/{listing.id}"))
+    _error(r, 409, "has_upcoming_bookings")
 
 
 def test_book_today_in_ist_when_utc_is_yesterday(client, db, monkeypatch):
