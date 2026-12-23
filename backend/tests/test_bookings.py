@@ -46,6 +46,20 @@ def test_book_creates_booking_with_snapshot(client, db):
     assert b["listing"]["id"] == listing.id
 
 
+def test_price_changed_after_the_quote_409(client, db):
+    _, _, listing = _setup(db, client)
+    seen = client.get(f"/api/listings/{listing.id}/quote",
+                      params={k: v for k, v in _body(listing, 10, 3).items() if k != "listing_id"})
+    body = _body(listing, 10, 3, expected_total=seen.json()["total"])
+    listing.price_per_night = 6000
+    db.commit()
+    _error(client.post("/api/bookings", json=body), 409, "price_changed")
+    listing.price_per_night = 4000
+    db.commit()
+    r = client.post("/api/bookings", json=body)  # the refused try left no booking behind
+    assert r.status_code == 201 and r.json()["total"] == body["expected_total"]
+
+
 def test_book_back_to_back_allowed(client, db):
     _, guest, listing = _setup(db, client)
     d = today() + timedelta(days=10)

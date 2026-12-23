@@ -39,6 +39,9 @@ def create_booking(body: BookingIn, db: Session = Depends(get_db),
     if has_overlap(db, listing.id, body.check_in, body.check_out):
         raise AppError(409, "dates_unavailable", "Those dates are already booked.")
     q = quote(listing.price_per_night, listing.cleaning_fee, body.check_in, body.check_out)
+    if body.expected_total is not None and body.expected_total != q.total:
+        raise AppError(409, "price_changed",
+                       "The price has changed. Check the new total, then confirm again.")
     booking = Booking(listing_id=listing.id, guest_id=user.id, check_in=body.check_in,
                       check_out=body.check_out, adults=body.adults, children=body.children,
                       infants=body.infants, pets=body.pets, nights=q.nights,

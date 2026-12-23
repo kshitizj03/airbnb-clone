@@ -190,6 +190,7 @@ class BookingIn(BaseModel):
     children: int = Field(0, ge=0, le=MAX_GUESTS)
     infants: int = Field(0, ge=0, le=MAX_INFANTS)
     pets: int = Field(0, ge=0, le=MAX_PETS)
+    expected_total: int | None = None  # the total the guest saw; the booking is refused if it changed
 
 
 class GuestOut(BaseModel):

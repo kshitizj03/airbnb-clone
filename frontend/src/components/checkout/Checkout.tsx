@@ -164,6 +164,7 @@ function CheckoutBody({ listing }: { listing: ListingDetail }) {
           children: b.guests.children,
           infants: b.guests.infants,
           pets: b.guests.pets,
+          expected_total: b.quote.total, // refused if the host changed the price meanwhile
         },
       });
       qc.invalidateQueries({ queryKey: ["bookings", "me"] });
@@ -179,6 +180,7 @@ function CheckoutBody({ listing }: { listing: ListingDetail }) {
         qc.invalidateQueries({ queryKey: ["quote", listing.id] });
         setModal("dates");
       } else {
+        if (e instanceof ApiError && e.code === "price_changed") qc.invalidateQueries({ queryKey: ["quote", listing.id] });
         setSubmitError(e instanceof ApiError ? e.message : "Could not complete your reservation. Please try again.");
       }
     }
