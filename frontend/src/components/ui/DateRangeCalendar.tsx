@@ -26,6 +26,7 @@ export function DateRangeCalendar({ value, onChange, months = 2, disabledRanges 
       selected={{ from: value.from, to: value.to }}
       numberOfMonths={months}
       navLayout="around"
+      today={istToday()} // the server's clock is UTC
       startMonth={min}
       defaultMonth={value.from ?? min}
       disabled={(day) => isDayDisabled(startOfDay(day), value, disabledRanges, min)}

@@ -41,16 +41,19 @@ function overviewTitle(l: ListingDetail) {
   return `${what} in ${l.city}, ${l.country}`;
 }
 
-export function ListingPage({ id }: { id: string }) {
+/** `initial` is the server's cached copy. It counts as stale, so the browser refreshes it on load. */
+export function ListingPage({ id, initial }: { id: string; initial?: ListingDetail }) {
   const { data: listing, error, refetch } = useQuery({
     queryKey: ["listing", id],
     queryFn: () => api<ListingDetail>(`/api/listings/${id}`),
     retry: false,
+    initialData: initial,
+    initialDataUpdatedAt: 0,
   });
   // A made-up or non-numeric id is a 404 page, like any unknown URL.
   if (error instanceof ApiError && (error.status === 404 || error.status === 422)) notFound();
 
-  if (error) {
+  if (error && !listing) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-24 text-center">
         <p className="text-section">Something went wrong</p>
@@ -62,7 +65,12 @@ export function ListingPage({ id }: { id: string }) {
     );
   }
   if (!listing) return <ListingSkeleton />;
-  return <Listing listing={listing} />;
+  return (
+    <>
+      {!initial && <title>{`${listing.title} - Airbnb clone`}</title>}
+      <Listing listing={listing} />
+    </>
+  );
 }
 
 function Listing({ listing }: { listing: ListingDetail }) {
@@ -116,8 +124,6 @@ function Listing({ listing }: { listing: ListingDetail }) {
   const scrollTo = "scroll-mt-40";
   return (
     <div className="mx-auto max-w-[1280px] px-6 md:px-10 xl:px-20">
-      <title>{`${listing.title} - Airbnb clone`}</title>
-
       {heroGone && (
         <div className="fixed inset-x-0 top-[81px] z-30 hidden border-b border-bebe bg-surface md:block">
           <div className="mx-auto flex h-20 max-w-[1280px] items-center justify-between px-10 xl:px-20">

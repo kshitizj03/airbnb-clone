@@ -13,3 +13,11 @@ export function photoProps(src: string | undefined, width: number): { src: strin
   };
   return { src: at(width), srcSet: `${at(width)} 1x, ${at(width * 2)} 2x` };
 }
+
+/** The cover cropped to the 1200x630 shape that link previews use. */
+export function coverForSharing(src: string): string {
+  if (!src.startsWith("https://images.unsplash.com/")) return src;
+  const url = new URL(src);
+  for (const [k, v] of [["w", "1200"], ["h", "630"], ["fit", "crop"]]) url.searchParams.set(k, v);
+  return url.href;
+}
