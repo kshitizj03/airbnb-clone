@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.config import DEV_JWT_SECRET, Settings, get_settings
 from app.db import get_db
 from app.models import User
+from app.security import account_key, hash_password
 from tests.factories import make_user
 
 SIGNUP = {"name": "Asha", "email": "Asha@Example.com", "password": "password123"}
@@ -126,18 +127,29 @@ def test_blank_name_422_and_name_is_trimmed(client):
     assert r.status_code == 201 and r.json()["name"] == "Asha"
 
 
+def test_session_ends_when_its_user_id_goes_to_someone_else(client, db):
+    # The nightly reset rebuilds the tables, so user ids start over while old cookies live on.
+    client.post("/api/auth/signup", json=SIGNUP)
+    old = db.scalar(select(User))
+    db.delete(old)
+    db.commit()
+    db.add(User(id=old.id, name="New", email="new@x.com", password_hash=hash_password("password123")))
+    db.commit()
+    assert client.get("/api/auth/me").status_code == 401
+
+
 def _token(**claims):
     return jwt.encode(claims, get_settings().jwt_secret, algorithm="HS256")
 
 
-def test_token_without_exp_or_sub_is_rejected(client, db):
+def test_token_with_a_missing_claim_is_rejected(client, db):
     user = make_user(db, email="u@x.com")
-    client.cookies.set("session", _token(sub=str(user.id)))  # validly signed, never expires
-    assert client.get("/api/auth/me").status_code == 401
-    exp = datetime.now(UTC) + timedelta(days=1)
-    client.cookies.set("session", _token(exp=exp))
-    assert client.get("/api/auth/me").status_code == 401
-    client.cookies.set("session", _token(sub=str(user.id), exp=exp))
+    claims = {"sub": str(user.id), "key": account_key(user),
+              "exp": datetime.now(UTC) + timedelta(days=1)}
+    for missing in claims:  # validly signed, but incomplete
+        client.cookies.set("session", _token(**{k: v for k, v in claims.items() if k != missing}))
+        assert client.get("/api/auth/me").status_code == 401, missing
+    client.cookies.set("session", _token(**claims))
     assert client.get("/api/auth/me").status_code == 200
 
 

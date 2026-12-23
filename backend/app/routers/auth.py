@@ -31,7 +31,7 @@ def signup(body: SignupIn, response: Response, db: Session = Depends(get_db)):
         if not isinstance(e.orig, errors.UniqueViolation):
             raise
         raise AppError(409, "email_taken", "An account with this email already exists.")
-    issue_cookie(response, user.id)
+    issue_cookie(response, user)
     return user
 
 
@@ -40,7 +40,7 @@ def login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
     user = _by_email(db, body.email)
     if not user or not verify_password(body.password, user.password_hash):
         raise AppError(401, "invalid_credentials", "Incorrect email or password.")
-    issue_cookie(response, user.id)
+    issue_cookie(response, user)
     return user
 
 
@@ -49,7 +49,7 @@ def demo(body: DemoIn, response: Response, db: Session = Depends(get_db)):
     user = _by_email(db, f"demo.{body.role}@airbnb-clone.test")
     if not user:
         raise AppError(404, "demo_unavailable", "Demo accounts are not set up.")
-    issue_cookie(response, user.id)
+    issue_cookie(response, user)
     return user
 
 
