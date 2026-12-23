@@ -75,7 +75,8 @@ export function CityRow({ city, initial, eager }: { city: string; initial?: List
                   <Skeleton className="mt-1 h-3 w-20 rounded-4" />
                 </div>
               ))
-            : data.map((l) => <ListingCard key={l.id} listing={l} variant="row" eager={eager} />)}
+            : // Keyed by position: with ids, fresh data in a new order moves the cards and the row scrolls along.
+              data.map((l, i) => <ListingCard key={i} listing={l} variant="row" eager={eager} />)}
         </div>
       )}
     </section>
