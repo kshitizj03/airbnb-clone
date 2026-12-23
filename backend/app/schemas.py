@@ -131,7 +131,7 @@ class HostListingCard(ListingCard):
 
 class ListingDetail(ListingCard):
     description: str
-    address: str
+    address: str | None  # only the owner gets it here; a guest gets it with the booking
     country: str
     amenities: list[AmenityOut]
     host: HostOut
@@ -202,6 +202,7 @@ class BookingOut(BaseModel):
     id: int
     listing: ListingCard
     guest: GuestOut | None = None  # only filled on host reservations
+    address: str | None = None  # only filled on a single confirmed booking
     check_in: date
     check_out: date
     adults: int

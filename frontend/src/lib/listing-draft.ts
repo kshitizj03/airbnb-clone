@@ -110,7 +110,7 @@ export function toDraft(l: ListingDetail): Draft {
   return {
     property_type: l.property_type,
     place_type: l.place_type,
-    address: l.address,
+    address: l.address ?? "",
     city: l.city,
     state: l.state,
     country: l.country,

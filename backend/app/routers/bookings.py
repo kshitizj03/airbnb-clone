@@ -71,8 +71,11 @@ def my_trips(db: Session = Depends(get_db), user: User = Depends(current_user)):
 def get_booking(booking_id: Id, db: Session = Depends(get_db),
                 user: User = Depends(current_user)):
     booking = _get_booking(db, booking_id, user, guest_only=False)
-    return booking_out(booking, listing_cards(db, {booking.listing_id})[booking.listing_id],
-                       booking.id in reviewed_ids(db, [booking.id]))
+    out = booking_out(booking, listing_cards(db, {booking.listing_id})[booking.listing_id],
+                      booking.id in reviewed_ids(db, [booking.id]))
+    if booking.status == "confirmed":
+        out.address = booking.listing.address
+    return out
 
 
 @router.post("/{booking_id}/cancel", response_model=BookingOut)

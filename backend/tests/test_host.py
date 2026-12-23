@@ -51,6 +51,25 @@ def test_create_listing_makes_user_host(client, db):
     assert client.get(f"/api/listings/{body['id']}").json()["title"] == "Cosy loft"
 
 
+def test_only_the_owner_sees_the_exact_location(client, db):
+    host = make_user(db, "h@x.com", is_host=True)
+    make_user(db, "g@x.com")
+    listing = make_listing(db, host, latitude=15.55213, longitude=73.75587)
+    path = f"/api/listings/{listing.id}"
+
+    def seen(body):
+        return body.get("address"), body["latitude"], body["longitude"]
+
+    hidden, exact = (None, 15.55, 73.755), ("1 Test Road", 15.55213, 73.75587)
+    assert seen(client.get(path).json()) == hidden  # logged out
+    assert seen(client.get("/api/listings").json()["items"][0]) == hidden
+    _login(client, "g@x.com")
+    assert seen(client.get(path).json()) == hidden
+    _login(client, "h@x.com")
+    assert seen(client.get(path).json()) == exact
+    assert seen(client.patch(path, json={"title": "New"}).json()) == exact
+
+
 def test_create_listing_unknown_amenity_422(client, db):
     make_user(db, "n@x.com")
     _login(client, "n@x.com")

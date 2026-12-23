@@ -99,6 +99,12 @@ export function TripDetail({ id }: { id: string }) {
               <dt className="font-medium">Guests</dt>
               <dd>{tripGuests(trip)}</dd>
             </div>
+            {trip.address && (
+              <div className="flex justify-between gap-6 py-4">
+                <dt className="font-medium">Address</dt>
+                <dd className="text-right">{placeName(trip.address, l.city, l.state)}</dd>
+              </div>
+            )}
           </dl>
           <Link href={`/rooms/${l.id}`} className="mt-4 inline-block text-sm font-medium underline">
             View listing

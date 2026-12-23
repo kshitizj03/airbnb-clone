@@ -187,7 +187,7 @@ CITIES = {
         ("Courtyard room in the French Quarter", "guest_house", "private_room",
          "French Quarter", 11.93, 79.831, 1, "bedroom"),
         ("Promenade-view apartment", "flat", "entire_home",
-         "Promenade", 11.935, 79.8345, 2, "living"),
+         "Promenade", 11.938, 79.8345, 2, "living"),
         ("Bohemian studio near Serenity Beach", "flat", "entire_home",
          "Serenity Beach", 11.987, 79.845, 1, "living"),
         ("Colonial boutique hotel room", "hotel", "private_room",

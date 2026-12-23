@@ -60,6 +60,15 @@ def test_price_changed_after_the_quote_409(client, db):
     assert r.status_code == 201 and r.json()["total"] == body["expected_total"]
 
 
+def test_address_is_shown_on_a_confirmed_trip_only(client, db):
+    _, _, listing = _setup(db, client)
+    trip = client.post("/api/bookings", json=_body(listing, 10, 3)).json()
+    path = f"/api/bookings/{trip['id']}"
+    assert client.get(path).json()["address"] == "1 Test Road"
+    client.post(f"{path}/cancel")
+    assert client.get(path).json()["address"] is None
+
+
 def test_book_back_to_back_allowed(client, db):
     _, guest, listing = _setup(db, client)
     d = today() + timedelta(days=10)

@@ -72,7 +72,7 @@ export interface RatingBreakdown {
 
 export interface ListingDetail extends ListingCard {
   description: string;
-  address: string;
+  address: string | null; // only for the owner
   country: string;
   amenities: Amenity[];
   host: Host;
@@ -113,6 +113,7 @@ export interface Booking {
   id: number;
   listing: ListingCard;
   guest: { name: string; avatar_url: string | null } | null; // only on host reservations
+  address: string | null; // only on one confirmed booking
   check_in: string;
   check_out: string;
   adults: number;

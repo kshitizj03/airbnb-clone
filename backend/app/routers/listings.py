@@ -30,7 +30,7 @@ from app.schemas import (
     RatingBreakdown,
     ReviewOut,
 )
-from app.security import current_user
+from app.security import current_user, optional_user
 
 router = APIRouter(prefix="/api/listings", tags=["listings"])
 
@@ -137,7 +137,7 @@ def is_superhost(rating: float | None, completed_stays: int) -> bool:
     return rating is not None and rating >= 4.8 and completed_stays >= 10
 
 
-def _detail(db: Session, listing: Listing) -> ListingDetail:
+def _detail(db: Session, listing: Listing, user: User | None) -> ListingDetail:
     listing_id = listing.id
     averages = db.execute(
         select(func.avg(Review.rating), *(func.avg(getattr(Review, s)) for s in SCORES),
@@ -166,10 +166,14 @@ def _detail(db: Session, listing: Listing) -> ListingDetail:
     )
     host = listing.host
     card = to_card(listing, averages[0], averages[7]).model_dump()
+    is_owner = user is not None and user.id == host.id
+    if is_owner:  # the editor needs the exact pin
+        card |= {"latitude": listing.latitude, "longitude": listing.longitude}
     card["photos"] = [p.url for p in listing.photos]  # detail shows all, cards only 5
     return ListingDetail(
         **card,
-        description=listing.description, address=listing.address, country=listing.country,
+        description=listing.description, address=listing.address if is_owner else None,
+        country=listing.country,
         amenities=sorted(listing.amenities, key=lambda a: (a.category, a.name)),
         host=HostOut(id=host.id, name=host.name, avatar_url=host.avatar_url, bio=host.bio,
                      joined_year=host.created_at.year, listing_count=host_listings,
@@ -181,8 +185,9 @@ def _detail(db: Session, listing: Listing) -> ListingDetail:
 
 
 @router.get("/{listing_id}", response_model=ListingDetail)
-def detail(listing_id: Id, db: Session = Depends(get_db)):
-    return _detail(db, get_live_listing(db, listing_id))
+def detail(listing_id: Id, db: Session = Depends(get_db),
+           user: User | None = Depends(optional_user)):
+    return _detail(db, get_live_listing(db, listing_id), user)
 
 
 def _amenities(db: Session, slugs: list[str]) -> list[Amenity]:
@@ -207,7 +212,7 @@ def create_listing(body: ListingIn, db: Session = Depends(get_db),
     db.add(listing)
     user.is_host = True  # creating a listing is what makes someone a host
     db.commit()
-    return _detail(db, listing)
+    return _detail(db, listing, user)
 
 
 def _owned_listing(db: Session, listing_id: int, user: User) -> Listing:
@@ -230,7 +235,7 @@ def update_listing(listing_id: Id, body: ListingPatch, db: Session = Depends(get
     if urls is not None:
         listing.photos = _photos(urls)  # replaces the set; the old rows are orphan-deleted
     db.commit()
-    return _detail(db, listing)
+    return _detail(db, listing, user)
 
 
 @router.delete("/{listing_id}", status_code=204)

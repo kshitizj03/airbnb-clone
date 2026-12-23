@@ -30,6 +30,11 @@ def rating_order():
     return func.coalesce(_stats.c.rating, 0).desc()
 
 
+def approximate(degrees: float) -> float:
+    """Snap to a grid of about 500 m: exact coordinates give away the address."""
+    return round(degrees * 200) / 200
+
+
 def to_card(listing: Listing, rating: float | None, review_count: int,
             check_in: date | None = None, check_out: date | None = None) -> ListingCard:
     priced = (quote(listing.price_per_night, listing.cleaning_fee, check_in, check_out)
@@ -37,7 +42,8 @@ def to_card(listing: Listing, rating: float | None, review_count: int,
     return ListingCard(
         **{f: getattr(listing, f) for f in (
             "id", "title", "city", "state", "property_type", "place_type", "price_per_night",
-            "bedrooms", "beds", "bathrooms", "latitude", "longitude", "created_at")},
+            "bedrooms", "beds", "bathrooms", "created_at")},
+        latitude=approximate(listing.latitude), longitude=approximate(listing.longitude),
         photos=[p.url for p in listing.photos[:5]],
         nights=priced.nights if priced else None,
         total=priced.total if priced else None,
