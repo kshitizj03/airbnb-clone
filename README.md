@@ -2,9 +2,24 @@
 
 [![CI](https://github.com/kshitizj03/airbnb-clone/actions/workflows/ci.yml/badge.svg)](https://github.com/kshitizj03/airbnb-clone/actions/workflows/ci.yml)
 
-A full-stack stays marketplace built from scratch: search with dates and filters, listing pages with a calendar and a live price quote, bookings that cannot overlap, reviews, wishlists, and a host dashboard with a listing editor. Next.js frontend, FastAPI backend, Postgres database, all on Vercel and Neon.
+A full-stack stays marketplace where two guests can never book the same night, even when they click at the same moment. Next.js, FastAPI and Postgres, live on Vercel and Neon.
 
-The UI keeps Airbnb's look and wording on purpose. No Airbnb assets (logo files, images) are copied, and the project is not affiliated with Airbnb.
+**[Open the live demo](https://airbnb-clone-kshitiz.vercel.app)** (one-click demo login, no sign-up)
+
+[![Search results for Bali with prices for three nights and a map with price pins](.github/screenshot.jpg)](https://airbnb-clone-kshitiz.vercel.app)
+
+## The hard part: no double bookings
+
+Checking for a free date and then saving the booking is not enough: two requests can both pass the check before either one saves. So the rule lives in the database, where nothing can get around it:
+
+```sql
+EXCLUDE USING gist (listing_id WITH =, daterange(check_in, check_out, '[)') WITH &&)
+WHERE (status = 'confirmed')
+```
+
+- Two confirmed stays on one listing cannot share a night. A checkout day can still be the next check-in, because the range leaves out its last day.
+- The API checks first to give a friendly answer. If a request loses the race anyway, the constraint error (SQLSTATE 23P01) becomes the same `409 dates_unavailable`.
+- [A test](backend/tests/test_bookings.py) fires two bookings at once with the first check switched off. Exactly one gets through.
 
 ## Live demo
 
@@ -13,7 +28,9 @@ The UI keeps Airbnb's look and wording on purpose. No Airbnb assets (logo files,
 
 No sign-up needed: the login modal has **Continue as demo guest** and **Continue as demo host** buttons (`demo.guest@airbnb-clone.test` and `demo.host@airbnb-clone.test`). Normal sign-up and login also work.
 
-The database (Neon) scales to zero when idle, so the first request after a quiet period can take a few seconds.
+The home page is prebuilt, so it opens at once. The database (Neon) scales to zero when idle, so the first search after a quiet period can take a few seconds.
+
+The UI keeps Airbnb's look and wording on purpose. No Airbnb assets (logo files, images) are copied, and the project is not affiliated with Airbnb.
 
 ## Try it
 
@@ -28,7 +45,8 @@ The database (Neon) scales to zero when idle, so the first request after a quiet
 
 ## Engineering highlights
 
-- **Double booking is impossible at the database level.** A Postgres exclusion constraint (`ex_booking_overlap`, btree_gist) forbids two confirmed bookings on one listing with overlapping `[check_in, check_out)` ranges, so a checkout day can be the next check-in. The API pre-checks for a friendly 409 `dates_unavailable` and maps a constraint violation (SQLSTATE 23P01) from a lost race to the same 409. A test fires two parallel requests with the pre-check disabled: exactly one gets 201.
+- **Fast first load, even when the API is asleep.** The home page is static and rebuilt in the background at most every 5 minutes, and each row refreshes in the browser after it opens. If the API is down during a rebuild, visitors keep the last good page.
+- **Listing links that preview well.** The server renders each listing with its own title, description and cover image, and unknown listings return a real 404.
 - **Prices are computed on the server only.** The quote and booking endpoints share one function; the client never sends a price. Each booking stores a snapshot of the nightly price and every fee, so a later price edit never changes an existing total.
 - **First-party session cookie.** The browser only talks to the frontend origin; Next.js rewrites `/api/*` to the API. The HttpOnly, SameSite=Lax session cookie is first-party and no CORS is needed.
 - **Uploads checked before they reach storage.** `/upload` forwards the cookie to `/api/auth/me` to check the session, caps files at 4 MB, and requires the file's magic bytes (JPEG, PNG, WebP) to agree with its declared type before storing it in Vercel Blob under a random name.
@@ -298,7 +316,7 @@ python -m app.seed
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 10 users (6 hosts, 4 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 825 bookings and 802 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(42)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
+`python -m app.seed` creates the btree_gist extension and the tables, then seeds an empty database: 10 users (6 hosts, 4 guests, including the two demo accounts), 78 listings in 13 cities (Goa, Jaipur, Udaipur, Manali, Rishikesh, Mumbai, Bengaluru, Kochi, Pondicherry, Coorg, Shimla, Dubai, Bali), 29 amenities, 769 bookings and 746 reviews. Past stays are reviewed except the demo guest's three latest, so writing a review can be tried; 20 future bookings block dates. The seed is deterministic (`random.Random(12)`) with dates relative to today. It does nothing if users already exist; `python -m app.seed --reset` drops every table and rebuilds.
 
 The API is at http://127.0.0.1:8000 (`/` redirects to `/docs`).
 
@@ -344,7 +362,7 @@ ruff check .                    # lint, with the venv active
 python -m pytest
 ```
 
-The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 101 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
+The suite recreates the schema in `TEST_DATABASE_URL` at the start and truncates every table after each test, so point it at a throwaway database. 103 tests cover pricing, search filters, input validation, auth, bookings, reviews, host tools, wishlists and the seed. The ones that matter most: two concurrent bookings for the same nights (the constraint lets exactly one through), back-to-back stays, IST "today", price snapshots and ownership checks.
 
 Frontend:
 
@@ -353,7 +371,7 @@ cd frontend
 npx eslint .
 npx tsc --noEmit
 npm run check:dates     # calendar rules
-npm run check:images    # upload type sniffing
+npm run check:images    # upload type sniffing and photo sizes
 npm run build
 ```
 
@@ -369,7 +387,7 @@ The check scripts import TypeScript directly, which needs Node 22.18 or newer. C
 - **Nightly demo reset.** `.github/workflows/reset-demo.yml` runs `python -m app.seed --reset` against Neon every night at 03:00 IST (and on demand from the Actions tab), so visitors' test bookings and listings do not pile up. It needs two repo secrets: `NEON_DATABASE_URL` (Neon's unpooled connection string) and `DEMO_PASSWORD`; the first step fails with a clear message when they are missing.
 - **Photos.** A public Vercel Blob store connected to the frontend project provides `BLOB_READ_WRITE_TOKEN`.
 - **Environment.** Frontend: `BACKEND_URL` (the API project's URL). API: `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECURE=true`.
-- **Build skipping.** Each project's Ignored Build Step is `git diff --quiet HEAD^ HEAD -- .`, so a push only rebuilds the project whose folder changed.
+- **Build skipping.** Each project's Ignored Build Step compares its folder with the last deployed commit (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- .`), so a push only rebuilds the project whose folder changed.
 
 ## Assumptions and limits
 
