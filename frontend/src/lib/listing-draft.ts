@@ -54,14 +54,8 @@ export type Pricing = Pick<Draft, "price_per_night" | "cleaning_fee" | "instant_
 
 export const MAX_PRICE = 1_000_000;
 /** Same rule as the API (backend/app/schemas.py): https photos from Unsplash or our Vercel Blob store. */
-export function isPhotoUrl(u: string): boolean {
-  try {
-    const { protocol, hostname } = new URL(u);
-    return protocol === "https:" && (hostname === "images.unsplash.com" || hostname.endsWith(".public.blob.vercel-storage.com"));
-  } catch {
-    return false;
-  }
-}
+export const isPhotoUrl = (u: string): boolean =>
+  /^https:\/\/(images\.unsplash\.com|[a-z0-9-]+\.public\.blob\.vercel-storage\.com)\//.test(u);
 
 export type SectionId = "type" | "location" | "basics" | "amenities" | "photos" | "title" | "description" | "pricing";
 

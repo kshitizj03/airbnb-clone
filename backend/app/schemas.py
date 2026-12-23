@@ -1,6 +1,6 @@
+import re
 from datetime import date, datetime
 from typing import Annotated, Generic, Literal, TypeVar
-from urllib.parse import urlsplit
 
 from pydantic import (
     AfterValidator,
@@ -219,13 +219,15 @@ class BookingOut(BaseModel):
     reviewed: bool  # the guest has reviewed this stay
 
 
+PHOTO_URL = re.compile(
+    r"https://(images\.unsplash\.com|[a-z0-9-]+\.public\.blob\.vercel-storage\.com)/")
+
+
 def _photo_url(url: str) -> str:
     """Photos are seeded Unsplash images or uploads to our Vercel Blob store, nothing else.
+    Match the text itself: Python and browsers can read a different host from one odd URL.
     lib/listing-draft.ts (isPhotoUrl) applies the same rule in the browser."""
-    parts = urlsplit(url)
-    host = parts.hostname or ""
-    if parts.scheme != "https" or not (
-            host == "images.unsplash.com" or host.endswith(".public.blob.vercel-storage.com")):
+    if not PHOTO_URL.match(url):
         raise ValueError("Use an https link from images.unsplash.com, or upload the photo.")
     return url
 

@@ -117,7 +117,11 @@ def test_photo_hosts_are_allowlisted(client, db):
     _, listing = _host_setup(db, client)
     for bad in ("http://images.unsplash.com/photo-1", "https://example.com/a.jpg",
                 "https://images.unsplash.com.evil.test/a.jpg",
-                "https://evil.test/x.public.blob.vercel-storage.com.jpg"):
+                "https://evil.test/x.public.blob.vercel-storage.com.jpg",
+                # Python reads the host after the @, a browser the one before the backslash.
+                "https://evil.test\\@images.unsplash.com/a.jpg",
+                "https://evil.test\\@abc.public.blob.vercel-storage.com/a.jpg",
+                "https://me@images.unsplash.com/a.jpg"):
         r = client.patch(f"/api/listings/{listing.id}", json={"photo_urls": [PHOTO, bad]})
         _error(r, 422, "validation_error")
         assert "photo_urls.1" in r.json()["error"]["fields"]  # the wizard maps this to Photos
