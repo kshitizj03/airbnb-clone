@@ -2,6 +2,7 @@
 
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { photoProps } from "@/lib/photo";
 import type { Wishlist } from "@/lib/types";
 
 export function SaveToWishlistModal({
@@ -31,7 +32,7 @@ export function SaveToWishlistModal({
           <button key={w.id} type="button" onClick={() => onPick(w)} className="text-left">
             <div className="aspect-square overflow-hidden rounded-16 bg-bebe">
               {w.cover_photos[0] && (
-                <img src={w.cover_photos[0]} alt="" className="size-full object-cover" />
+                <img {...photoProps(w.cover_photos[0], 400)} alt="" className="size-full object-cover" />
               )}
             </div>
             <p className="mt-2 truncate text-tab">{w.name}</p>

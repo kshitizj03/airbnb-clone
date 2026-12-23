@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { formatDateRange } from "@/lib/format";
+import { photoProps } from "@/lib/photo";
 import type { Booking } from "@/lib/types";
 import { canReview, ErrorState, LoginState, StatusBadge, tripGuests, tripTab, type TripTab } from "./shared";
 
@@ -116,7 +117,7 @@ export function TripsPage() {
 function TripCard({ trip: b }: { trip: Booking }) {
   return (
     <Link href={`/trips/${b.id}`} className="flex gap-4 rounded-20 border border-bebe p-3 hover:shadow-elevation2">
-      <img src={b.listing.photos[0]} alt="" className="size-28 shrink-0 rounded-16 bg-bebe object-cover sm:size-36" />
+      <img {...photoProps(b.listing.photos[0], 220)} alt="" className="size-28 shrink-0 rounded-16 bg-bebe object-cover sm:size-36" />
       <div className="min-w-0 py-1">
         <StatusBadge trip={b} />
         <p className="mt-2 truncate text-section">{b.listing.city}</p>

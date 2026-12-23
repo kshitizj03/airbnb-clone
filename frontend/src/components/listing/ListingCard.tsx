@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { formatINR } from "@/lib/format";
+import { photoProps } from "@/lib/photo";
 import type { ListingCard as Listing } from "@/lib/types";
 import { HeartButton } from "./HeartButton";
 import { PhotoCarousel } from "./PhotoCarousel";
@@ -41,7 +42,7 @@ export function ListingCard({ listing: l, variant, onHover, href = `/rooms/${l.i
     return (
       <div className="group relative w-[180px] shrink-0 snap-start" onMouseEnter={() => onHover?.(l.id)} onMouseLeave={() => onHover?.(null)}>
         <div className="relative aspect-[180/171] overflow-hidden rounded-20 bg-bebe">
-          <img src={l.photos[0]} alt="" loading="lazy" className="size-full object-cover" />
+          <img {...photoProps(l.photos[0], 260)} alt="" loading="lazy" className="size-full object-cover" />
           {badge}
           <HeartButton listing={l} />
         </div>

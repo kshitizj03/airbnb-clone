@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { api, ApiError } from "@/lib/api";
 import { isPhotoUrl } from "@/lib/listing-draft";
+import { photoProps } from "@/lib/photo";
 import { FieldError, inputCls } from "./FieldError";
 
 const MAX = 20;
@@ -96,7 +97,7 @@ export function PhotosField({ value, onChange, error }: Props) {
       <ul className="mt-6 grid grid-cols-2 gap-3">
         {value.map((src, i) => (
           <li key={src} className={`relative overflow-hidden rounded-12 bg-bebe ${i === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[4/3]"}`}>
-            <img src={src} alt={`Photo ${i + 1}`} className="size-full object-cover" />
+            <img {...photoProps(src, i === 0 ? 640 : 320)} alt={`Photo ${i + 1}`} className="size-full object-cover" />
             {i === 0 && <span className="absolute top-3 left-3 rounded-pill bg-elevated px-3 py-1 text-label shadow-elevation1">Cover Photo</span>}
             <div className="absolute right-3 bottom-3 flex gap-2">
               <button type="button" aria-label={`Move photo ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)} className={iconBtn}>

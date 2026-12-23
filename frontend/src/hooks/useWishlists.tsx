@@ -8,6 +8,7 @@ import { useAuthModal } from "@/components/layout/AuthModal";
 import { CreateWishlistModal } from "@/components/wishlist/CreateWishlistModal";
 import { SaveToWishlistModal } from "@/components/wishlist/SaveToWishlistModal";
 import { api, ApiError } from "@/lib/api";
+import { photoProps } from "@/lib/photo";
 import type { ListingCard, Wishlist } from "@/lib/types";
 import { useAuth } from "./useAuth";
 
@@ -49,7 +50,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     toast.custom(
       (id) => (
         <div className="flex h-[66px] w-[375px] max-w-full items-center gap-3 rounded-12 bg-elevated p-3 shadow-secondary">
-          <img src={listing.photos[0]} alt="" className="size-10 rounded-8 object-cover" />
+          <img {...photoProps(listing.photos[0], 60)} alt="" className="size-10 rounded-8 object-cover" />
           <span className="flex-1 truncate text-tab">{text}</span>
           {canChange && (
             <button

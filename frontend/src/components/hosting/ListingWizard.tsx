@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { api, ApiError } from "@/lib/api";
 import { formatINR, placeName } from "@/lib/format";
 import { EMPTY_DRAFT, sectionError, sectionOk, type Draft, type SectionId } from "@/lib/listing-draft";
+import { photoProps } from "@/lib/photo";
 import type { Amenity, ListingDetail } from "@/lib/types";
 import { PlaceTypeField } from "./fields/PlaceTypeField";
 import { PropertyTypeField } from "./fields/PropertyTypeField";
@@ -127,7 +128,7 @@ function Review({ draft }: { draft: Draft }) {
   const names = draft.amenity_slugs.map((s) => amenities?.find((a) => a.slug === s)?.name ?? s);
   return (
     <div className="overflow-hidden rounded-24 border border-deco">
-      <img src={draft.photo_urls[0]} alt="Cover photo" className="aspect-[16/10] w-full object-cover" />
+      <img {...photoProps(draft.photo_urls[0], 640)} alt="Cover photo" className="aspect-[16/10] w-full object-cover" />
       <div className="space-y-3 p-6">
         <h2 className="text-listing-title">{draft.title}</h2>
         <p className="text-secondary">

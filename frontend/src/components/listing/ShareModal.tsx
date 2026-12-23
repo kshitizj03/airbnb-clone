@@ -3,6 +3,7 @@
 import { Copy, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
+import { photoProps } from "@/lib/photo";
 import type { ListingDetail } from "@/lib/types";
 
 export function ShareModal({ listing, onClose }: { listing: ListingDetail; onClose: () => void }) {
@@ -31,7 +32,7 @@ export function ShareModal({ listing, onClose }: { listing: ListingDetail; onClo
     <Modal open onClose={onClose} title="Share this place" size="sm" layer="z-[70]">
       <div className="p-6">
         <div className="flex items-center gap-4">
-          <img src={listing.photos[0]} alt="" className="size-16 rounded-12 object-cover" />
+          <img {...photoProps(listing.photos[0], 100)} alt="" className="size-16 rounded-12 object-cover" />
           <p className="text-base">
             {listing.title}
             <span className="block text-sm text-secondary">

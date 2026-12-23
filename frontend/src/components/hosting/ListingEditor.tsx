@@ -15,6 +15,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { api, ApiError } from "@/lib/api";
 import { formatINR, placeName } from "@/lib/format";
 import { pick, sectionDirty, sectionError, sectionOk, toDraft, type Draft, type SectionId } from "@/lib/listing-draft";
+import { photoProps } from "@/lib/photo";
 import type { ListingDetail } from "@/lib/types";
 import { SectionField, useInvalidateListings } from "./shared";
 
@@ -187,7 +188,7 @@ function Editor({ listing }: { listing: ListingDetail }) {
               {s.id === "photos" && (
                 <span className="mt-3 flex gap-2">
                   {listing.photos.slice(0, 3).map((p) => (
-                    <img key={p} src={p} alt="" className="size-14 rounded-8 object-cover" />
+                    <img key={p} {...photoProps(p, 90)} alt="" className="size-14 rounded-8 object-cover" />
                   ))}
                 </span>
               )}

@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { api, ApiError } from "@/lib/api";
 import { formatDateRange, formatINR, placeName } from "@/lib/format";
+import { photoProps } from "@/lib/photo";
 import type { Booking } from "@/lib/types";
 import { ReviewModal } from "./ReviewModal";
 import { canCancel, canReview, ErrorState, LoginState, StatusBadge, tripGuests } from "./shared";
@@ -79,7 +80,7 @@ export function TripDetail({ id }: { id: string }) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-16">
         <div>
-          <img src={l.photos[0]} alt={l.title} className="aspect-[3/2] w-full rounded-20 bg-bebe object-cover" />
+          <img {...photoProps(l.photos[0], 720)} alt={l.title} className="aspect-[3/2] w-full rounded-20 bg-bebe object-cover" />
           <div className="mt-6 flex items-start justify-between gap-4">
             <div>
               <h1 className="text-[32px] leading-10 font-medium">{l.title}</h1>

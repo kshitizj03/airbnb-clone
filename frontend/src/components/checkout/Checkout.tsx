@@ -20,6 +20,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { api, ApiError } from "@/lib/api";
 import type { BookedRange } from "@/lib/date-range";
 import { formatDateRange } from "@/lib/format";
+import { photoProps } from "@/lib/photo";
 import { guestSummary } from "@/lib/search-params";
 import type { Booking, ListingDetail } from "@/lib/types";
 
@@ -292,7 +293,7 @@ function CheckoutBody({ listing }: { listing: ListingDetail }) {
       {/* ---------- Right: summary ---------- */}
       <aside className="order-1 h-fit rounded-16 border border-deco p-6 lg:sticky lg:top-24 lg:order-2">
         <div className="flex gap-4">
-          <img src={listing.photos[0]} alt="" className="size-24 shrink-0 rounded-12 bg-bebe object-cover" />
+          <img {...photoProps(listing.photos[0], 150)} alt="" className="size-24 shrink-0 rounded-12 bg-bebe object-cover" />
           <div className="min-w-0">
             <p className="text-card">{listing.title}</p>
             <p className="mt-1 flex items-center gap-1 text-sm">

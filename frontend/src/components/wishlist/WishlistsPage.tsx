@@ -7,6 +7,7 @@ import { Button, buttonStyles } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
+import { photoProps } from "@/lib/photo";
 import type { Wishlist } from "@/lib/types";
 
 export function StartSearching({ className = "" }: { className?: string }) {
@@ -97,12 +98,12 @@ function Cover({ photos }: { photos: string[] }) {
   return (
     <div className="aspect-square overflow-hidden rounded-20 bg-bebe">
       {shown.length === 1 ? (
-        <img src={shown[0]} alt="" className="size-full object-cover" />
+        <img {...photoProps(shown[0], 480)} alt="" className="size-full object-cover" />
       ) : (
         <div className="grid size-full grid-cols-2 grid-rows-2 gap-0.5">
           {[0, 1, 2, 3].map((i) =>
             shown[i] ? (
-              <img key={i} src={shown[i]} alt="" className="size-full object-cover" />
+              <img key={i} {...photoProps(shown[i], 260)} alt="" className="size-full object-cover" />
             ) : (
               <div key={i} className="bg-bebe" />
             ),

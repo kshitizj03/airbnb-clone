@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { photoProps } from "@/lib/photo";
 
 /** Swipeable photo strip (CSS scroll-snap) with dots and hover arrows. The caller sizes it and rounds it. */
 export function PhotoCarousel({ photos, alt, href }: { photos: string[]; alt: string; href: string }) {
@@ -27,7 +28,7 @@ export function PhotoCarousel({ photos, alt, href }: { photos: string[]; alt: st
         {photos.map((src, i) => (
           // The photo itself is the link, so the strip stays swipeable and a tap still opens the listing.
           <Link key={src} href={href} tabIndex={-1} draggable={false} className="size-full shrink-0 snap-center">
-            <img src={src} alt={i === 0 ? alt : ""} loading={i === 0 ? "eager" : "lazy"} draggable={false} className="size-full object-cover" />
+            <img {...photoProps(src, 480)} alt={i === 0 ? alt : ""} loading={i === 0 ? "eager" : "lazy"} draggable={false} className="size-full object-cover" />
           </Link>
         ))}
       </div>

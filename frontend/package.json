@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:dates": "node src/lib/date-range.check.mjs",
-    "check:images": "node src/lib/image-type.check.mjs"
+    "check:images": "node src/lib/image-type.check.mjs && node src/lib/photo.check.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",

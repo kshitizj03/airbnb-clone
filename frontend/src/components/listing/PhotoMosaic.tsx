@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useRoomParams } from "@/hooks/useRoomParams";
 import { useWishlists } from "@/hooks/useWishlists";
+import { photoProps } from "@/lib/photo";
 import type { ListingDetail } from "@/lib/types";
 
 /** 1 big photo + 4 small on desktop. On phones a swipeable strip with "1 / N" and round buttons over it. */
@@ -29,7 +30,7 @@ export function PhotoMosaic({ listing, onShare }: { listing: ListingDetail; onSh
             onClick={() => openModal("photos", { photo: i })}
             className={`overflow-hidden bg-bebe ${photos.length >= 5 ? (i === 0 ? "col-span-2 row-span-2" : "") : "col-span-4 row-span-2"}`}
           >
-            <img src={src} alt={i === 0 ? listing.title : ""} className="size-full object-cover transition hover:brightness-90" />
+            <img {...photoProps(src, photos.length < 5 ? 1200 : i === 0 ? 760 : 380)} alt={i === 0 ? listing.title : ""} className="size-full object-cover transition hover:brightness-90" />
           </button>
         ))}
         <button
@@ -49,7 +50,7 @@ export function PhotoMosaic({ listing, onShare }: { listing: ListingDetail; onSh
         >
           {photos.map((src, i) => (
             <button key={src} type="button" aria-label={`Open photo ${i + 1} of ${photos.length}`} onClick={() => openModal("photos", { photo: i })} className="size-full shrink-0 snap-center">
-              <img src={src} alt={i === 0 ? listing.title : ""} className="size-full object-cover" />
+              <img {...photoProps(src, 480)} alt={i === 0 ? listing.title : ""} loading={i === 0 ? "eager" : "lazy"} className="size-full object-cover" />
             </button>
           ))}
         </div>
