@@ -48,11 +48,78 @@ function ThemeSwitch() {
   );
 }
 
-export function UserMenu() {
+/** The menu's rows, shared by the header dropdown and the phone tab bar. */
+export function MenuItems({ onClose }: { onClose: () => void }) {
   const { user, logout } = useAuth();
   const authModal = useAuthModal();
   const router = useRouter();
   const hosting = usePathname().startsWith("/hosting");
+
+  const link = (href: string, label: string, icon?: ReactNode) => (
+    <Link href={href} role="menuitem" className={row} onClick={onClose}>
+      {icon}
+      {label}
+    </Link>
+  );
+
+  async function onLogout() {
+    onClose();
+    try {
+      await logout();
+      toast("Logged out");
+      router.push("/");
+    } catch {
+      toast.error("Could not log out. Please try again.");
+    }
+  }
+
+  const icon = (I: typeof Heart) => <I size={18} className="shrink-0" />;
+  const soon = (slug: string, label: string, I: typeof Heart) => link(`/coming-soon/${slug}`, label, icon(I));
+
+  return (
+    <>
+      {user ? (
+        <>
+          {link("/wishlists", "Wishlists", icon(Heart))}
+          {link("/trips", "Trips", icon(Plane))}
+          {soon("messages", "Messages", MessageSquare)}
+          {soon("profile", "Profile", UserIcon)}
+          {divider}
+          {soon("account-settings", "Account settings", Settings)}
+          {soon("help-centre", "Help Centre", CircleHelp)}
+          {divider}
+          {hosting ? link("/", "Switch to travelling") : user.is_host ? link("/hosting", "Switch to hosting") : link("/become-a-host", "Become a host")}
+          {divider}
+          <button type="button" role="menuitem" className={row} onClick={onLogout}>
+            Log out
+          </button>
+        </>
+      ) : (
+        <>
+          {link("/coming-soon/help-centre", "Help Centre")}
+          {link("/become-a-host", "Become a host")}
+          {divider}
+          <button
+            type="button"
+            role="menuitem"
+            className={`${row} font-medium`}
+            onClick={() => {
+              onClose();
+              authModal.open();
+            }}
+          >
+            Log in or sign up
+          </button>
+        </>
+      )}
+      {divider}
+      <ThemeSwitch />
+    </>
+  );
+}
+
+export function UserMenu() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -70,27 +137,6 @@ export function UserMenu() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  const link = (href: string, label: string, icon?: ReactNode) => (
-    <Link href={href} role="menuitem" className={row} onClick={() => setOpen(false)}>
-      {icon}
-      {label}
-    </Link>
-  );
-
-  async function onLogout() {
-    setOpen(false);
-    try {
-      await logout();
-      toast("Logged out");
-      router.push("/");
-    } catch {
-      toast.error("Could not log out. Please try again.");
-    }
-  }
-
-  const icon = (I: typeof Heart) => <I size={18} className="shrink-0" />;
-  const soon = (slug: string, label: string, I: typeof Heart) => link(`/coming-soon/${slug}`, label, icon(I));
 
   return (
     <div ref={wrapRef} className="relative flex items-center gap-2">
@@ -126,42 +172,7 @@ export function UserMenu() {
           role="menu"
           className="animate-fade-in absolute top-full right-0 z-50 mt-2 w-60 rounded-12 bg-elevated py-2 shadow-secondary"
         >
-          {user ? (
-            <>
-              {link("/wishlists", "Wishlists", icon(Heart))}
-              {link("/trips", "Trips", icon(Plane))}
-              {soon("messages", "Messages", MessageSquare)}
-              {soon("profile", "Profile", UserIcon)}
-              {divider}
-              {soon("account-settings", "Account settings", Settings)}
-              {soon("help-centre", "Help Centre", CircleHelp)}
-              {divider}
-              {hosting ? link("/", "Switch to travelling") : user.is_host ? link("/hosting", "Switch to hosting") : link("/become-a-host", "Become a host")}
-              {divider}
-              <button type="button" role="menuitem" className={row} onClick={onLogout}>
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              {link("/coming-soon/help-centre", "Help Centre")}
-              {link("/become-a-host", "Become a host")}
-              {divider}
-              <button
-                type="button"
-                role="menuitem"
-                className={`${row} font-medium`}
-                onClick={() => {
-                  setOpen(false);
-                  authModal.open();
-                }}
-              >
-                Log in or sign up
-              </button>
-            </>
-          )}
-          {divider}
-          <ThemeSwitch />
+          <MenuItems onClose={() => setOpen(false)} />
         </div>
       )}
     </div>
