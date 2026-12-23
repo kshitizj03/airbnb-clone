@@ -1,4 +1,5 @@
 import hashlib
+import re
 import statistics
 from datetime import date
 
@@ -11,6 +12,7 @@ from app.clock import today
 from app.db import Base
 from app.models import Booking, Listing, ListingPhoto, Review, User, listing_amenities
 from app.seed import seed
+from app.seed_data import CITIES, PHOTOS
 from tests.factories import make_booking, make_listing, make_user
 
 
@@ -126,6 +128,37 @@ def test_seed_is_complete(db):
     assert db.scalar(unreviewed) == 3  # past stays the demo guest can still review
     seed(db)  # second call is a no-op
     assert db.scalar(select(func.count(User.id))) == 10
+
+
+def test_seed_listings_are_believable(db):
+    seed(db)
+    specs = {title: (city, locality, bedrooms) for city, (_, _, _, _, homes) in CITIES.items()
+             for title, _, _, locality, _, _, bedrooms, _ in homes}
+    snow, interiors = set(PHOTOS["snow"]), set(PHOTOS["living"] + PHOTOS["bedroom"])
+    covers = {}
+    for listing in db.scalars(select(Listing)):
+        city, locality, bedrooms = specs[listing.title]
+        urls = [p.url for p in listing.photos]
+        assert listing.address.endswith(f", {locality}")
+        assert listing.bedrooms == bedrooms
+        assert listing.beds >= bedrooms and listing.max_guests == 2 * bedrooms
+        if "studio" in listing.title.lower():
+            assert (listing.bedrooms, listing.beds, listing.max_guests) == (1, 1, 2)
+        if bhk := re.search(r"(\d)BHK", listing.title):
+            assert listing.bedrooms == int(bhk[1])
+        low, high = CITIES[city][2:4]
+        assert listing.price_per_night >= low + (high - low) // 4 * (bedrooms - 1) - 100
+        assert len(set(urls)) == 5
+        assert city in ("Manali", "Shimla") or not snow & set(urls)
+        if listing.place_type != "entire_home":
+            assert urls[0] in interiors
+        slugs, title = {a.slug for a in listing.amenities}, listing.title.lower()
+        assert ("beach-access" in slugs) == ("beach" in title)
+        assert "pool" in slugs or "pool" not in title
+        covers.setdefault(city, []).append(urls[0])
+    assert all(len(set(c)) == len(c) for c in covers.values())  # no repeats within a city
+    for host in db.scalars(select(User).where(User.is_host)):
+        assert today().year - host.created_at.year >= 2  # "Superhost · New host" made no sense
 
 
 def test_seed_ratings_look_like_airbnb(db):

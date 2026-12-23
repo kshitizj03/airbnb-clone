@@ -3,7 +3,9 @@ and seeds an empty database; `--reset` drops every table first. `seed(db)` is a 
 exists."""
 import random
 import sys
+from collections.abc import Iterator
 from datetime import datetime, time, timedelta
+from itertools import cycle
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -49,42 +51,65 @@ def _review(booking: Booking, p_five: float, rng: random.Random) -> Review:
     )
 
 
+def _photos(cover: str, covers: dict[str, Iterator[str]], rng: random.Random) -> list[ListingPhoto]:
+    """The cover comes from the listing's own scene, the other four from rooms inside."""
+    first = next(covers[cover])  # taken in turn, so homes in one city never share a cover
+    living, bedrooms = (rng.sample([u for u in PHOTOS[k] if u != first], 2)
+                        for k in ("living", "bedroom"))
+    urls = [first, living[0], bedrooms[0], rng.choice(PHOTOS["kitchen"]),
+            living[1] if cover == "bedroom" else bedrooms[1]]
+    return [ListingPhoto(url=u, position=p) for p, u in enumerate(urls)]
+
+
 def seed(db: Session) -> None:
     if db.scalar(select(func.count(User.id))) > 0:
         return
-    rng = random.Random(42)
+    rng = random.Random(12)
     now = today()
     password_hash = hash_password(get_settings().demo_password)  # one hash, bcrypt is slow
 
-    hosts = [User(email=e, name=n, password_hash=password_hash, is_host=True,
+    def joined(min_years: int) -> datetime:
+        return datetime.combine(now, time()) - timedelta(
+            days=366 * rng.randint(min_years, min_years + 4) + rng.randint(0, 300))
+
+    hosts = [User(email=e, name=n, password_hash=password_hash, is_host=True, created_at=joined(2),
                   bio="Local host who loves sharing the best of the city.") for n, e in HOSTS]
-    guests = [User(email=e, name=n, password_hash=password_hash) for n, e in GUESTS]
+    guests = [User(email=e, name=n, password_hash=password_hash, created_at=joined(1))
+              for n, e in GUESTS]
     amenities = [Amenity(slug=s, name=n, category=c) for s, n, c in AMENITIES]
+    by_slug = {a.slug: a for a in amenities}
     db.add_all(hosts + guests + amenities)
 
     listings = []
-    for city, (state, country, lat, lng, low, high, localities, titles) in CITIES.items():
-        for i, (title, property_type, place_type) in enumerate(titles):
-            entire = place_type == "entire_home"
+    covers = {scene: cycle(urls) for scene, urls in PHOTOS.items()}
+    for city, (state, country, low, high, homes) in CITIES.items():
+        for title, property_type, place_type, locality, lat, lng, bedrooms, cover in homes:
+            step = (high - low) // 4  # one price step per bedroom, so a villa costs more than a room
+            price_from = low + step * (bedrooms - 1)
             listing = Listing(
                 host=hosts[len(listings) % len(hosts)], title=title,
                 description=rng.choice(DESCRIPTIONS), property_type=property_type,
                 place_type=place_type,
-                address=f"{rng.randint(1, 120)}, {localities[i]}",
+                address=f"{rng.randint(1, 120)}, {locality}",
                 city=city, state=state, country=country,
-                latitude=round(lat + rng.uniform(-0.05, 0.05), 5),
-                longitude=round(lng + rng.uniform(-0.05, 0.05), 5),
-                price_per_night=round(rng.randint(low, high), -2),
+                latitude=lat, longitude=lng,
+                price_per_night=round(price_from + rng.randint(0, step), -2),
                 cleaning_fee=rng.choice([0, 300, 500, 800, 1000]),
-                max_guests=rng.randint(4, 8) if entire else rng.randint(1, 3),
-                bedrooms=rng.randint(1, 4) if entire else 1,
+                max_guests=2 * bedrooms, bedrooms=bedrooms,
+                beds=bedrooms + (rng.randint(0, 1) if bedrooms > 1 else 0),
+                bathrooms=rng.randint(max(1, bedrooms - 1), bedrooms),
                 pets_allowed=rng.random() < 0.3, instant_book=rng.random() < 0.7,
             )
-            listing.beds = max(1, listing.bedrooms) + rng.randint(0, 1)
-            listing.bathrooms = rng.randint(1, max(1, listing.bedrooms))
-            listing.photos = [ListingPhoto(url=u, position=p)
-                              for p, u in enumerate(rng.sample(PHOTOS, 5))]
-            listing.amenities = rng.sample(amenities, rng.randint(8, 18))
+            listing.photos = _photos(cover, covers, rng)
+            picked = {a.slug: a for a in rng.sample(amenities, rng.randint(8, 18))}
+            if cover == "pool" or "pool" in title.lower():
+                picked["pool"] = by_slug["pool"]
+            if "beach" in title.lower():
+                picked["beach-access"] = by_slug["beach-access"]
+            else:  # no beach or waterfront in the hills
+                picked.pop("beach-access", None)
+                picked.pop("waterfront", None)
+            listing.amenities = list(picked.values())
             listings.append(listing)
     db.add_all(listings)
 
