@@ -26,9 +26,10 @@ interface Props {
   variant: "row" | "grid";
   onHover?: (id: number | null) => void;
   href?: string; // where the card goes; defaults to the listing page
+  eager?: boolean; // row cards visible on first load: fetch the photo at once
 }
 
-export function ListingCard({ listing: l, variant, onHover, href = `/rooms/${l.id}` }: Props) {
+export function ListingCard({ listing: l, variant, onHover, href = `/rooms/${l.id}`, eager = false }: Props) {
   const favourite = l.rating !== null && l.rating >= 4.9 && l.review_count >= 5;
   const badge = favourite && (
     <span className="pointer-events-none absolute top-3 left-3 z-10 rounded-pill bg-elevated px-2.5 py-1 text-label font-medium shadow-elevation1">
@@ -42,7 +43,7 @@ export function ListingCard({ listing: l, variant, onHover, href = `/rooms/${l.i
     return (
       <div className="group relative w-[180px] shrink-0 snap-start" onMouseEnter={() => onHover?.(l.id)} onMouseLeave={() => onHover?.(null)}>
         <div className="relative aspect-[180/171] overflow-hidden rounded-20 bg-bebe">
-          <img {...photoProps(l.photos[0], 260)} alt="" loading="lazy" className="size-full object-cover" />
+          <img {...photoProps(l.photos[0], 260)} alt="" loading={eager ? "eager" : "lazy"} className="size-full object-cover" />
           {badge}
           <HeartButton listing={l} />
         </div>
